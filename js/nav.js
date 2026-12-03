@@ -24,7 +24,7 @@
     return '<a href="' + root + href + '"' + cur + ">" + label + "</a>";
   }
 
-  var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) ? "es" : "en";
+  var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
   document.documentElement.lang = lang;
   var ui = lang === "es"
     ? { primary: "Principal", free: "Abrir la tienda", packages: "Paquetes", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
@@ -378,7 +378,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261127r8d").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261203ci").catch(function () {});
     });
   }
 })();
