@@ -24,19 +24,32 @@
     return '<a href="' + root + href + '"' + cur + ">" + label + "</a>";
   }
 
+  var sceneLang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
+  if (sceneLang === "es") document.documentElement.lang = "es";
+  var L = sceneLang === "es"
+    ? { shop: "Tienda", contact: "Contacto", hobby: "Lab / Pasatiempo", menu: "Menú", primary: "Principal", home: "Inicio", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", credit: "DTRT Lab · Haz lo correcto." }
+    : { shop: "Shop", contact: "Contact", hobby: "Lab / Hobby", menu: "Menu", primary: "Primary", home: "Home", privacy: "Privacy", terms: "Terms", cookies: "Cookies", credit: "DTRT Lab · Do the right thing." };
+  function withLang(code) {
+    var u = new URL(location.href);
+    if (code === "es") u.searchParams.set("lang", "es");
+    else u.searchParams.delete("lang");
+    return u.pathname + u.search + u.hash;
+  }
   var html =
     '<div class="wrap nav-row">' +
     '<a class="brand" href="' + root + 'index.html">DTRT LAB</a>' +
-    '<nav class="links" id="site-links" aria-label="Primary">' +
-    link("mercado/index.html", "Shop", false) +
-    link("contact.html", "Contact", contactOn) +
-    link("lab.html", "Lab / Hobby", file === "lab.html") +
+    '<nav class="links" id="site-links" aria-label="' + L.primary + '">' +
+    link("mercado/index.html", L.shop, false) +
+    link("contact.html", L.contact, contactOn) +
+    link("lab.html", L.hobby, file === "lab.html") +
     '<div class="nav-socials nav-socials-menu" data-social-slot="menu"></div>' +
     "</nav>" +
     '<div class="nav-end">' +
     '<div class="nav-socials nav-socials-desktop" data-social-slot="nav"></div>' +
-    '<a class="nav-cta" id="nav-start" href="' + root + 'mercado/">Shop</a>' +
-    '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-links">Menu</button>' +
+    '<a class="nav-cta" id="nav-start" href="' + root + 'mercado/">' + L.shop + '</a>' +
+    '<a href="' + withLang("en") + '" hreflang="en">EN</a>' +
+    '<a href="' + withLang("es") + '" lang="es" hreflang="es">ES</a>' +
+    '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-links">' + L.menu + '</button>' +
     "</div>" +
     "</div>";
 
@@ -66,46 +79,70 @@
   if (foot) {
     foot.innerHTML =
       '<div class="wrap">' +
-      "<span>DTRT Lab · Do the right thing.</span>" +
-      '<a href="' + root + 'mercado/">Shop</a>' +
-      '<a href="' + root + 'index.html">Home</a>' +
-      '<a href="' + root + 'contact.html">Contact</a>' +
-      '<a href="' + root + 'lab.html">Lab / Hobby</a>' +
-      '<a href="' + root + 'legal/privacy.html">Privacy</a>' +
-      '<a href="' + root + 'legal/terms.html">Terms</a>' +
-      '<a href="' + root + 'legal/cookies.html">Cookies</a>' +
+      "<span>" + L.credit + "</span>" +
+      '<a href="' + root + 'mercado/">' + L.shop + '</a>' +
+      '<a href="' + root + 'index.html">' + L.home + '</a>' +
+      '<a href="' + root + 'contact.html">' + L.contact + '</a>' +
+      '<a href="' + root + 'lab.html">' + L.hobby + '</a>' +
+      '<a href="' + root + 'legal/privacy.html">' + L.privacy + '</a>' +
+      '<a href="' + root + 'legal/terms.html">' + L.terms + '</a>' +
+      '<a href="' + root + 'legal/cookies.html">' + L.cookies + '</a>' +
       "</div>" +
       '<div class="wrap socials" data-social-slot="footer"></div>';
   }
 
-  var sceneLang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) ? "es" : "en";
   if (!document.querySelector('link[href*="css/identity.css"]')) {
     var identity = document.createElement("link");
     identity.rel = "stylesheet";
     identity.href = root + "css/identity.css?v=20261014-business1";
     document.head.appendChild(identity);
   }
-  var mainEl = document.getElementById("main") || document.querySelector("main");
-  if (sceneLang === "es" && mainEl) {
-    mainEl.setAttribute("lang", "en");
+  var mainEl = document.querySelector("main") || document.getElementById("main");
+  if (sceneLang === "es") {
+    if (mainEl) mainEl.setAttribute("lang", "en");
+    var reader = document.querySelector(".al-reader");
+    if (reader) reader.setAttribute("lang", "en");
     if (!document.querySelector(".en-only-notice")) {
       var notice = document.createElement("p");
       notice.className = "en-only-notice";
       notice.setAttribute("role", "status");
       notice.lang = "es";
       notice.textContent = "Esta página está disponible solo en inglés por ahora.";
-      mainEl.insertBefore(notice, mainEl.firstChild);
+      if (reader) {
+        reader.insertBefore(notice, reader.firstChild);
+      } else if (mainEl) {
+        mainEl.insertBefore(notice, mainEl.firstChild);
+      }
     }
   }
-  if (mainEl && !document.querySelector(".hobby-banner")) {
+  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>';
+  var enHobbyHtml = 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
+  var existingBanner = document.querySelector(".hobby-banner");
+  if (existingBanner && sceneLang === "es") {
+    existingBanner.innerHTML = esHobbyHtml;
+  } else if (mainEl && !existingBanner) {
     var banner = document.createElement("p");
     banner.className = "hobby-banner wrap";
-    banner.innerHTML = sceneLang === "es"
-      ? 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>'
-      : 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
-    var afterNotice = mainEl.querySelector(":scope > .en-only-notice");
-    if (afterNotice) mainEl.insertBefore(banner, afterNotice.nextSibling);
-    else mainEl.insertBefore(banner, mainEl.firstChild);
+    banner.innerHTML = sceneLang === "es" ? esHobbyHtml : enHobbyHtml;
+    var noticeEl = document.querySelector(".en-only-notice");
+    if (noticeEl && noticeEl.parentNode) {
+      noticeEl.parentNode.insertBefore(banner, noticeEl.nextSibling);
+    } else {
+      var afterNotice = mainEl.querySelector(":scope > .en-only-notice");
+      if (afterNotice) mainEl.insertBefore(banner, afterNotice.nextSibling);
+      else mainEl.insertBefore(banner, mainEl.firstChild);
+    }
+  }
+
+  if (sceneLang === "es") {
+    var skips = document.querySelectorAll("a.skip, .skip");
+    for (var s = 0; s < skips.length; s++) {
+      var skip = skips[s];
+      if (!skip.getAttribute("data-en")) skip.setAttribute("data-en", skip.textContent);
+      var raw = String(skip.textContent || "").toLowerCase();
+      skip.textContent = /texto|text/.test(raw) ? "Saltar al texto" : "Saltar al contenido";
+      skip.lang = "es";
+    }
   }
 
   var ICONS = {

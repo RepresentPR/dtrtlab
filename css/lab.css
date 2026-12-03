@@ -845,3 +845,12 @@ footer {
 }
 footer a { color: #eae4d3; }
 footer a:hover { color: #cfe35a; }
+
+/* Section notices are in the HTML; show them only under Spanish. */
+html:not([lang="es"]) .en-only-notice { display: none; }
+.al-reader > .en-only-notice:first-child,
+.al-reader > .hobby-banner:first-child { padding-top: 120px; }
+@media (max-width: 760px) {
+  .al-reader > .en-only-notice:first-child,
+  .al-reader > .hobby-banner:first-child { padding-top: calc(96px + env(safe-area-inset-top)); }
+}

@@ -27,8 +27,8 @@
   var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
   document.documentElement.lang = lang;
   var ui = lang === "es"
-    ? { primary: "Principal", free: "Abrir la tienda", packages: "Paquetes", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
-    : { primary: "Primary", free: "Open the shop", packages: "Packages", company: "Company", contact: "Contact", shop: "Shop", hobby: "Lab / Hobby", press: "Press", brand: "Brand", privacy: "Privacy", terms: "Terms", cookies: "Cookies", refunds: "Refunds", home: "Home", menu: "Menu", close: "Close", credit: "Ian | DTRT Lab · works remotely" };
+    ? { primary: "Principal", free: "Abrir la tienda", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
+    : { primary: "Primary", free: "Open the shop", company: "Company", contact: "Contact", shop: "Shop", hobby: "Lab / Hobby", press: "Press", brand: "Brand", privacy: "Privacy", terms: "Terms", cookies: "Cookies", refunds: "Refunds", home: "Home", menu: "Menu", close: "Close", credit: "Ian | DTRT Lab · works remotely" };
   function langHref(code) {
     var q = new URLSearchParams(location.search);
     q.set("lang", code);
@@ -102,7 +102,7 @@
     if (/^\/(mercado|links|contact|legal|ask)(\/|$)/.test(p)) return false;
     return /(\/(cs2|afterlight|game|story|worlds|training|catalog|radio|media|news|tab|stats|proof)(\.|$|\/)|\/clips\/|\/watch\/|\/live\/|\/stories\/|\/versions\/|\/blog\/|\/hq\/|\/bug(\.|\/|$))/.test(p);
   }
-  var mainEl = document.getElementById("main") || document.querySelector("main");
+  var mainEl = document.querySelector("main") || document.getElementById("main");
   if (lang === "es" && isEnglishOnlyHobbyPath(here)) {
     if (!mainEl && document.body) {
       document.body.setAttribute("lang", "en");
@@ -116,25 +116,51 @@
     } else if (mainEl) {
       mainEl.setAttribute("lang", "en");
     }
-    if (mainEl && !document.querySelector(".en-only-notice")) {
+    if (!document.querySelector(".en-only-notice")) {
       var notice = document.createElement("p");
       notice.className = "en-only-notice";
       notice.setAttribute("role", "status");
       notice.lang = "es";
       notice.textContent = "Esta página está disponible solo en inglés por ahora.";
-      mainEl.insertBefore(notice, mainEl.firstChild);
+      var reader = document.querySelector(".al-reader");
+      if (reader) {
+        reader.setAttribute("lang", "en");
+        reader.insertBefore(notice, reader.firstChild);
+      } else if (mainEl) {
+        mainEl.insertBefore(notice, mainEl.firstChild);
+      }
+    }
+    var readerEl = document.querySelector(".al-reader");
+    if (readerEl) readerEl.setAttribute("lang", "en");
+    var opening = document.getElementById("opening");
+    if (opening) opening.setAttribute("lang", "en");
+    var skips = document.querySelectorAll("a.skip, .skip");
+    for (var s = 0; s < skips.length; s++) {
+      var skip = skips[s];
+      if (!skip.getAttribute("data-en")) skip.setAttribute("data-en", skip.textContent);
+      var raw = String(skip.textContent || "").toLowerCase();
+      skip.textContent = /texto|text/.test(raw) ? "Saltar al texto" : "Saltar al contenido";
+      skip.lang = "es";
     }
   }
   var hobbyPath = /(\/(cs2|afterlight|game|story|worlds|training|catalog|radio|media|news|tab|stats|proof)(\.|$)|\/clips\/|\/watch\/|\/live\/|\/stories\/|\/versions\/|\/blog\/|\/hq\/|\/bug(\.|$|\/))/.test(here);
-  if (hobbyPath && mainEl && !document.querySelector(".hobby-banner")) {
+  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>';
+  var enHobbyHtml = 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
+  var existingBanner = document.querySelector(".hobby-banner");
+  if (existingBanner && lang === "es") {
+    existingBanner.innerHTML = esHobbyHtml;
+  } else if (hobbyPath && mainEl && !existingBanner) {
     var banner = document.createElement("p");
     banner.className = "hobby-banner wrap";
-    banner.innerHTML = lang === "es"
-      ? 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>'
-      : 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
-    var afterNotice = mainEl.querySelector(":scope > .en-only-notice");
-    if (afterNotice) mainEl.insertBefore(banner, afterNotice.nextSibling);
-    else mainEl.insertBefore(banner, mainEl.firstChild);
+    banner.innerHTML = lang === "es" ? esHobbyHtml : enHobbyHtml;
+    var noticeEl = document.querySelector(".en-only-notice");
+    if (noticeEl && noticeEl.parentNode) {
+      noticeEl.parentNode.insertBefore(banner, noticeEl.nextSibling);
+    } else {
+      var afterNotice = mainEl.querySelector(":scope > .en-only-notice");
+      if (afterNotice) mainEl.insertBefore(banner, afterNotice.nextSibling);
+      else mainEl.insertBefore(banner, mainEl.firstChild);
+    }
   }
 
   var ICONS = {
@@ -378,7 +404,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261203ci").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261203es4").catch(function () {});
     });
   }
 })();
