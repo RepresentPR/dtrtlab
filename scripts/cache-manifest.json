@@ -98,8 +98,8 @@
     "key": "20261015-move1"
   },
   "css/lab.css": {
-    "hash": "c350cd7a8dd456fb6c94e413f0e25505295ff752ded7eaf4e0c10442b5f03f29",
-    "key": "20261203ci"
+    "hash": "748728db4e255e01e552c0f03dee4ac42c668b7432eea6cb62a60da494aad4c4",
+    "key": "20261203es"
   },
   "css/live-extras.css": {
     "hash": "83770448d3d3b174ef726cf4a7248275ed5e13f23d2802d5f84a12ec35a2fae1",
@@ -143,7 +143,10 @@
   },
   "js/biz-lang.js": {
     "hash": "9199f86fdc89c16f8efddd912293f39cd29ee21adfae7618f38a94c7be33c1ef",
-    "key": "20261127r8d"
+    "key": [
+      "20261127r8d",
+      "20261203es"
+    ]
   },
   "js/campaign-home.js": {
     "hash": "752bc0986d5082e655540627d522409abda332b85ef0120064988d61c7b32d67",
@@ -216,6 +219,10 @@
     "hash": "9c06c3975600e39c17a8dbaf90fdf32a1edf58eba459831fdbe528c1a19cb257",
     "key": "20261203ci"
   },
+  "js/keep-search-redirect.js": {
+    "hash": "c17cda5a28cc8df53cfe2e9fdc15c998f1de9c88472fcdc1a3d70d87a6b8bdb4",
+    "key": "20261203es"
+  },
   "js/live-extras.js": {
     "hash": "892684af84e23f99602e4199150255d8bdaf1764a41a469f13a7aadd32ed85a4",
     "key": "20261016-qa3"
@@ -233,8 +240,8 @@
     "key": "20261127h8"
   },
   "js/nav.js": {
-    "hash": "58e3798c5d505afe73a51bf86b26c3556342dcf1d8ec5379ab244495d1263809",
-    "key": "20261203ci"
+    "hash": "4bd3f81984cca5d54a9093a11fe1feb5c871bb7265a30e53aee719f6a41ebc29",
+    "key": "20261203es4"
   },
   "js/product.js": {
     "hash": "a2c1d55855cb8187f72d894e2bc00288293b8765c5e5a411ebe301c2ba0bbd21",
@@ -245,8 +252,8 @@
     "key": "20261115-rel1"
   },
   "js/scene-nav.js": {
-    "hash": "e638644aca0dcf534434e544a6b61040ab3ab7c11f3d3d308fb6848407906113",
-    "key": "20261127r8d"
+    "hash": "fcca403eceea4a35a181439d5d400a9cf22ad3359fdf27260ccd713fb6b66305",
+    "key": "20261203es4"
   },
   "js/visit.js": {
     "hash": "10571d49090f6b21e443c0a1f1d728e8424392ea40b12baf3b9f23d48b59b94f",
@@ -285,8 +292,8 @@
     "key": "20261012-numbers2"
   },
   "sw.js": {
-    "hash": "4ea70c5d6060d0d2c626110552fcfec0e07dc8e258e02ed6416b6a748eb237e2",
-    "key": "20261203ci"
+    "hash": "74a63f54e86d27872cd504ee95767b1ff54d4c3429b64066a8e4c527ff9bbc18",
+    "key": "20261203es4"
   },
   "watch/watch.css": {
     "hash": "0b8026e65ae3b40c91b7dfdf31a94e579c60b0222bd1d5ce8999b2ffc29870f1",
