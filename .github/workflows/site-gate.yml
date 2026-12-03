@@ -22,6 +22,7 @@ jobs:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/pages/Gemfile
       BUNDLE_FROZEN: "true"
       DTRT_REQUIRE_JEKYLL: "1"
+      DTRT_VERBATIM_SALT: ${{ secrets.DTRT_VERBATIM_SALT }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

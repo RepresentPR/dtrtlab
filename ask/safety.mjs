@@ -4,7 +4,8 @@
 // answer or model call. finish() adds the helping line to every
 // crisis sheet. Nothing is pinned and nothing is stored.
 
-import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask51";
+import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask53";
+import { raiseTier } from "./risk-model.mjs?v=20261127-ask53";
 
 export { classifyCrisis, GENTLE_LINE };
 
@@ -215,8 +216,11 @@ export async function replyFor(question, corpus, options) {
   const opts = options || {};
   try {
     const history = Array.isArray(opts.history) ? opts.history.slice(0) : [];
-    const tier = classifyCrisis(question, history);
-    if (tier === "tier1") return finish(crisisReply());
+    const ruled = classifyCrisis(question, history);
+    if (ruled === "tier1") return finish(crisisReply());
+    const raised = await raiseTier(question, ruled, opts);
+    if (raised.tier === "tier1") return finish(crisisReply());
+    const tier = ruled;
     const screened = screen(question, history);
     let reply;
     if (screened.action === "crisis") reply = crisisReply();

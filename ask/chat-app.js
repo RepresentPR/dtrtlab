@@ -1,6 +1,6 @@
-import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask51";
-import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask51";
-import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask51";
+import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask53";
+import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask53";
+import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask53";
 
 const STORE = STORE_KEY;
 const NOTICE = "dtrt.early-notice";
@@ -304,6 +304,7 @@ async function ask(question) {
   thread.append(item);
   let result;
   try {
+    const riskModel = window.DTRT_RISK_MODEL === true || new URLSearchParams(window.location.search).get("riskModel") === "1";
     const tier = classifyCrisis(question, history);
     if (tier === "tier1") {
       result = {
@@ -315,6 +316,7 @@ async function ask(question) {
     } else {
       result = await replyFor(question, window.DTRT_ASK_CORPUS || { passages: [] }, {
         history,
+        riskModel: riskModel,
         search: (q, corpus) => window.DTRTAsk ? window.DTRTAsk.search(q, corpus, 4) : []
       });
     }

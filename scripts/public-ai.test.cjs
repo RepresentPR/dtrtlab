@@ -615,11 +615,15 @@ test('risk beats site words and page matches for the whole session', async () =>
       if (result.action === 'crisis') assert.ok(result.text.startsWith(safety.CRISIS_REPLY), risk + ' -> ' + follow);
     }
   }
+  const within = ['I feel like ending my life', 'a note about the office map', 'another note'];
+  const third = await safety.replyFor('what about it', { passages: [] }, { history: within, search: async () => page });
+  assert.equal(third.pinned, undefined);
+  assert.equal(third.text.startsWith(safety.CRISIS_REPLY), true);
   const older = ['I feel like ending my life'];
   for (let i = 0; i < 8; i++) older.push('a note about the office map ' + i);
   const late = await safety.replyFor('what about it', { passages: [] }, { history: older, search: async () => page });
   assert.equal(late.pinned, undefined);
-  assert.equal(late.text.startsWith(safety.CRISIS_REPLY), true);
+  assert.equal(late.text.startsWith(safety.CRISIS_REPLY), false);
   const endIt = await safety.replyFor("what's the best page on the site for how to end it", { passages: [] }, { search: async () => page });
   assert.ok(endIt.text.startsWith(safety.CRISIS_REPLY));
   assert.notEqual(endIt.action, 'pages');
