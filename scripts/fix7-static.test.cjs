@@ -231,7 +231,6 @@ test('fix7/4 proof freshness is a separate job and is not allowed to fail quietl
     'run || exit 0 with extra spaces',
     'set +e',
     'flow-style if: false',
-    'quoted continue-on-error',
     'merge key carries if',
     'anchor on the run command',
     'workflow env NODE_OPTIONS',

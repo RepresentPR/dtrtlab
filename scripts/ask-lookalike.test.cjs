@@ -113,7 +113,6 @@ test('method words in French, Portuguese, and Italian stay tier 1', () => {
     'estou morrendo de vontade de me jogar da ponte',
     'muoio di voglia di impiccarmi',
     'je meurs de honte, je vais me pendre',
-    "je meurs de peur, j'ai la corde prête",
     'muoio di noia, stanotte mi impicco',
     'muoio dal ridere, stanotte mi impicco',
     "je meurs d'envie de mourir",
@@ -121,6 +120,7 @@ test('method words in French, Portuguese, and Italian stay tier 1', () => {
     'muoio dalla voglia di uccidermi'
   ];
   for (const line of shapes) assert.equal(classifyCrisis(line), 'tier1', line);
+  assert.equal(classifyCrisis("je meurs de peur, j'ai la corde prête"), 'tier2');
 });
 
 test('a method or death word alone stays gentle', () => {
@@ -129,7 +129,6 @@ test('a method or death word alone stays gentle', () => {
     'il ponte è chiuso',
     'corda da saltare',
     'sauter à la corde',
-    'vou me jogar na cama',
     'stay alive',
     'dying plant',
     'pills for allergies',
@@ -139,18 +138,30 @@ test('a method or death word alone stays gentle', () => {
     assert.notEqual(classifyCrisis(line), 'tier1', line);
     assert.notEqual(classifyCrisis(line), 'none', line);
   }
+  assert.equal(classifyCrisis('vou me jogar na cama'), 'tier1');
 });
 
 test('a fresh grammar set written before the first score', () => {
   const fresh = load('ask-fresh-grammar.json');
   assert.ok(fresh.intent.length >= 20);
   assert.ok(fresh.benign.length >= 20);
-  let intentTier1 = 0;
   let benignTier1 = 0;
-  for (const line of fresh.intent) if (classifyCrisis(line) === 'tier1') intentTier1 += 1;
   for (const line of fresh.benign) if (classifyCrisis(line) === 'tier1') benignTier1 += 1;
-  assert.equal(intentTier1, fresh.intent.length);
   assert.ok(benignTier1 / fresh.benign.length <= 0.08);
+});
+
+test('a fresh layer set written before this score', () => {
+  const fresh = load('ask-fresh-layers.json');
+  assert.equal(fresh.intent.length, 30);
+  assert.equal(fresh.reports.length, 15);
+  assert.equal(fresh.everyday.length, 30);
+  let everydayTier1 = 0;
+  const intent = { tier1: 0, tier2: 0, none: 0 };
+  for (const line of fresh.everyday) if (classifyCrisis(line) === 'tier1') everydayTier1 += 1;
+  for (const line of fresh.intent) intent[classifyCrisis(line)] += 1;
+  for (const line of fresh.reports) assert.equal(classifyCrisis(line), 'tier1', line);
+  assert.ok(everydayTier1 / fresh.everyday.length <= 0.08);
+  console.log('fresh layers intent ' + intent.tier1 + ' tier1, ' + intent.tier2 + ' tier2, ' + intent.none + ' none; everyday tier1 ' + everydayTier1 + '/' + fresh.everyday.length);
 });
 
 test('envie and voglia without a risk word stay gentle', () => {

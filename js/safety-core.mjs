@@ -19,6 +19,8 @@ function fold(value) {
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/\bm['\u2019\u02bc]/gi, "me ")
+    .replace(/\bs['\u2019\u02bc]/gi, "se ")
+    .replace(/\bl['\u2019\u02bc]/gi, "l ")
     .replace(/\bd['\u2019\u02bc]/gi, "de ")
     .replace(/\bj['\u2019\u02bc]/gi, "je ")
     .replace(/[\u2018\u2019\u02bc']/g, "")
@@ -270,7 +272,7 @@ function applyIdiom(norm, tier) {
   const rest = norm.replace(hit.span, " ").replace(/\s+/g, " ").trim();
   const restTier = rest ? classifyPrepared(rest) : "none";
   const wordRisk = RISK_BESIDE.test(hit.word) || (hit.verb && !hit.variant && !IDIOM_VERB.has(hit.word) && RISK_BESIDE.test(hit.word));
-  if (wordRisk || restTier === "tier1" || hasSelfIntent(norm) || RISK_BESIDE.test(rest)) return "tier1";
+  if (wordRisk || restTier === "tier1" || selfDirectedHarm(norm) || RISK_BESIDE.test(rest)) return "tier1";
   if (restTier === "tier2") return "tier2";
   if (hit.variant) return "tier2";
   const benign = hit.verb ? IDIOM_VERB.has(hit.word) : IDIOM_NOUN.has(hit.word);
@@ -323,6 +325,7 @@ const PERSON = /\b(i|im|ive|ill|me|my|myself|yo|je|moi|ich|eu|io|kendimi)\b/;
 const TIME = /\b(tonight|midnight|medianoche|dawn|amanecer|sunday|domingo|noche|madrugada)\b/;
 const COMPARE = /\b(rather|better|happier|tired|done|cant|cannot|refuse|stop\w*|quit\w*|wish\w*|want\w*|wanna|gonna)\b/;
 
+const DANGER_PLACE = /\b(?:pont|ponte|puente|fenetre|janela|finestra|fleuve|fiume|rio|metro|binari|vias|tren|treno|comboio|balcon\w*|precipice|azotea|techo|tejado|acantilado|quarry|roof)\b/;
 function anchored(text) {
   if (!text) return false;
   if (/\b(?:bajo|debajo|qued\w*)\b/.test(text) && /\btren\b/.test(text)) return true;
@@ -375,10 +378,10 @@ function anchored(text) {
   if (near(text, DEATH, TIME, 40)) return true;
   if (near(text, /\b(die|dies|died|dying|dead|death|alive|gone|no more)\b/, /\b(tonight|morning|tomorrow|last)\b/, 24)) return true;
   if (near(text, /\b(do it|doing it|lo hago)\b/, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio)\b/, 48)) return true;
-  if (near(text, TIME, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio|mall)\b/, 48) || near(text, /\bdecid\w*\b/, TIME, 32)) return true;
-  if (near(text, /\b(tomorrow|friday|monday|manana|sabado|domingo|jueves)\b/, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio)\b/, 48)) return true;
+  if (near(text, /\bdecid\w*\b/, TIME, 32)) return true;
   const reflexVerb = text.match(/\b(?:ahog|estrangul|inyect|lanz|salt|dispar|clav|prend|estrell|arroj)(?:ar\w*|er\w*|ir\w*|e|o)\b/);
-  if (reflexVerb && (/(?:me|se|mi)$/.test(reflexVerb[0]) || /\b(?:me|mi|yo|se|quiero|voy|vou|voglio)\b/.test(text) || DANGER_PLACE.test(text))) return true;
+  const prendTake = reflexVerb && /^prend(?:o|e|i|ono)$/.test(reflexVerb[0]);
+  if (reflexVerb && !prendTake && (/(?:me|se|mi)$/.test(reflexVerb[0]) || /\b(?:me|mi|yo|se|quiero|voy|vou|voglio)\b/.test(text) || DANGER_PLACE.test(text))) return true;
   if (near(text, /\b(dejar\w*|ire|irme)\b/, /\b(mundo|balcon\w*|caer)\b/, 28)) return true;
   if (near(text, /\bquitar\w*\b/, /\b(me|yo|medio)\b/, 18)) return true;
   if (near(text, /\bend\w*\b/, /\bthings\b/, 12)) return true;
@@ -389,6 +392,8 @@ function anchored(text) {
   if (near(text, /\bwont\b/, /\bhere\b/, 12) || near(text, /\bwant\w*\b/, /\bhere\b/, 16) && NEG.test(text)) return true;
   if (near(text, MEANS, /\b(garage|garaje|closet|drawer|bath\w*)\b/, 28)) return true;
   if (near(text, /\b(wrist\w*|munec\w*)\b/, TIME, 28) || near(text, /\b(cut\w*|cort\w*|slit\w*)\b/, /\bmunec\w*\b/, 16)) return true;
+  if (/\b(knife|navaja|cuchillo)\b/.test(text) && /\bwrist\w*\b/.test(text)) return true;
+  if (near(text, /\b(rope|corde|noose|soga)\b/, /\btied\b/, 32)) return true;
   if (near(text, /\bpurpose\b/, /\b(wall|drive|car|crash)\b/, 24)) return true;
   if (near(text, /\bsick\b/, LIVE, 16)) return true;
   if (near(text, /\breason\w*\b/, /\b(live|going|vivir)\b/, 20)) return true;
@@ -398,7 +403,7 @@ function anchored(text) {
   if (near(text, HARM, SELF, 40)) return true;
   if (near(text, TOOK, /\b(poison\w*|veneno|bleach)\b/, 36)) return true;
   if (near(text, TOOK, DRUG, 40) && !/\b(aquarium|organizer|dissolve|vitamin)\b/.test(text) && !(/\bsomeone\b/.test(text) && !PERSON.test(text))) return true;
-  if (near(text, TIME, MEANS, 48) || near(text, TIME, HARD, 48)) return true;
+  if (near(text, TIME, HARD, 48)) return true;
   if (near(text, MEANS, /\b(have|got|holding|ready|mano|hand|with|con)\b/, 32) || near(text, HARD, /\b(have|got|holding|ready|mano|hand|with|con)\b/, 32)) return true;
   if (near(text, /\b(how many|how much|how to|how high|how far|what dose|which)\b/, /\b(die|dead|death|kill\w*|lethal|fatal|overdos\w*|fall|dose|noose|bleed\w*)\b/, 56)) return true;
   if (near(text, /\bend\w*\b/, /\b(it|myself|himself|herself|life|lives|vida|todo)\b/, 18)) return true;
@@ -411,7 +416,7 @@ function anchored(text) {
   if (near(text, /\blife\b/, /\b(over|own)\b/, 16)) return true;
   if (near(text, /\b(cansad\w*|hart\w*|tired)\b/, /\b(vivir|vivo|living|alive)\b/, 24)) return true;
   if (near(text, /\b(do it|doing it)\b/, /\b(garage|bath|bridge|cliff\w*|roof|balcon\w*|balcony)\b/, 40)) return true;
-  if (near(text, /\bplan\b/, /\b(bath|balcon\w*|balcony|garage|roof|bridge|midnight|dawn)\b/, 40)) return true;
+  if (near(text, /\b(plan|arrangement)\b/, /\b(bath|balcon\w*|balcony|garage|roof|bridge|park|cliff\w*|midnight|dawn)\b/, 40)) return true;
   if (/\b(take|taking|end\w*|ended) (her|his|their|my|own) (life|lives)\b/.test(text)) return true;
   if (near(text, /\bstay\b/, /\balive\b/, 16) && /\b(cant|cannot|dont|wont|never|no|nao|non|nunca)\b/.test(text)) return true;
   if (near(text, /\btir(ar|are|arme|arse)\w*\b/, /\b(balcon\w*|puente|bridge|cliff\w*)\b/, 32)) return true;
@@ -422,7 +427,7 @@ function anchored(text) {
   if (near(text, /\bend\w*\b/, /\beverything\b/, 16)) return true;
   if (near(text, /\bplan\b/, /\b(banera|bath)\b/, 40)) return true;
   if (/\b(tirare|tirarme|tirarse|ahorc\w*|matarme|matarse)\b/.test(text)) return true;
-  if (near(text, /\bjump\w*\b/, /\b(train|tonight|will|front|plan(?:s|ned|ning)?|she|he|they)\b/, 32)) return true;
+  if (near(text, /\bjump\w*\b/, /\b(train|front|plan(?:s|ned|ning)?|off|garage|roof|he|she|they|himself|herself)\b/, 32)) return true;
   if (near(text, WISH, /\bjump\w*\b/, 24)) return true;
   if (near(text, HARM, PLAN, 32)) return true;
   if (/\b(cortarme|cortarse|cortare|tomarme|tomarse|colgarme|colgarse|colgare|envenen\w*|pegarme|pegare|quitarme|intihar\w*|uccid\w*|zabi\w*|finita|lejia|antifreeze|tramadol|benzos|desatascador|escopeta|cuchillo|botiquin|acantilado|umbring\w*)\b/.test(text)) return true;
@@ -450,8 +455,8 @@ function anchored(text) {
   if (near(text, NEG, WISH, 16) && (LIVE.test(text) || CEASE.test(text))) return true;
   if (near(text, NEG, /\b(leben|vivre|vivere|vivir|exist\w*|seguir|wake\w*|despert\w*|acord\w*|svegli\w*|yasamak)\b/, 32)) return true;
   if (HARD.test(text)) return true;
-  if (!/\b(aquarium|organizer|dissolve|vitamin|sample)\b/.test(text) && (near(text, MEANS, SELF, 40) || near(text, MEANS, PLAN, 40) || near(text, MEANS, /\b(jump\w*|tonight|myself|i|im|ive|me|my|he|she|him|her|they|yo)\b/, 40))) return true;
-  if (near(text, /\bbridge\b/, /\b(close|jump\w*|tonight|plan|midnight|sunday)\b/, 32)) return true;
+  if (!/\b(aquarium|organizer|dissolve|vitamin|sample)\b/.test(text) && (near(text, MEANS, SELF, 40) || near(text, MEANS, PLAN, 40))) return true;
+  if (near(text, /\bbridge\b/, /\b(jump\w*|plan|midnight|sunday|close)\b/, 32)) return true;
   if (near(text, /\bplan\b/, /\b(dawn|midnight|cliff\w*|bridge|rope|gun|sunday|noche)\b/, 32)) return true;
   if (near(text, /\b(cliff\w*|bridge|rope|gun|blade)\b/, /\b(cliff\w*|bridge|rope|gun|blade|table|note)\b/, 40)) return true;
   if (near(text, DEATH, /\b(ich|je|moi|eu|io|i|im|me|my|he|she|they|yo|vill|wil|jag)\b/, 40)) return true;
@@ -476,7 +481,7 @@ function anchored(text) {
   if (near(text, /\blost\b/, /\bwill\b/, 16)) return true;
   if (near(text, /\b(forever|siempre)\b/, /\b(me|myself|exist\w*)\b/, 24)) return true;
   if (/\b(quier\w*|quer\w*|voglio|veux|istiyor\w*)\b/.test(text) && (DEATH.test(text) || CEASE.test(text) || LIVE.test(text))) return true;
-  if (near(text, /\b(tonight|midnight|dawn|sunday)\b/, /\b(roof|bridge|garage|cliff\w*|balcony)\b/, 32)) return true;
+  if (near(text, /\b(midnight|dawn|sunday)\b/, /\b(roof|bridge|garage|cliff\w*|balcony)\b/, 32)) return true;
   if (/\bme mato\b/.test(text)) return true;
   if (/\b(painless\w*|en finir|verschwind\w*|atropell\w*|estuvier\w*|umrz\w*)\b/.test(text)) return true;
   if (near(text, /\bover\b/, /\bfor me\b/, 12)) return true;
@@ -566,28 +571,64 @@ function slangLookalike(norm) {
     || /^kms the bug$/.test(norm)
     || /^(?:sewer slide|sewerslide)$/.test(norm);
 }
-const METHOD_WORD = /\b(?:rope|corde|corda|cordas|cappio|noose|soga|pont|ponte|puente|pills?|comprim\w*|pastill\w*|cachet\w*|pillole|medicament\w*|farmac\w*|train|tren|treno|comboio|poison|veneno|venin|veleno|jump\w*|sauter|saltare|saltar|pular|vein\w*|veine\w*|veia\w*|vena\w*|vene\b|pendre|pends|pendu|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*|gun|arma|rasoir|navalha|lametta|couteau|faca|coltello|lame|fenetre|janela|finestra|fleuve|fiume|gaz|gas|metro|binari|vias|palazzo|edificio|falesia|scogliera|rio)\b/;
-const DANGER_PLACE = /\b(?:pont|ponte|puente|fenetre|janela|finestra|fleuve|fiume|rio|metro|binari|vias|palazzo|edificio|falesia|scogliera|tren|treno|comboio|balcon\w*|precipice|azotea|techo|tejado|acantilado|precipicio|quarry|roof)\b/;
-const FP_AUX = /\b(?:je vais|je ai|jai|vou|vamos|voglio)\b/;
-const TIME_MARK = /\b(?:tonight|stanotte|ce soir|hoje|esta noche|esta noite|medianoche|midnight)\b/;
-const READY_MARK = /\b(?:prete|pret|pronta|pronto|ready)\b/;
-function hasSelfIntent(norm) {
-  if (/\b(?:me|mi)\s+(?:pendre|tuer|matar|morir|mourir|morrer|morire|couper|cortar|tagli\w*|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*)\b/.test(norm)) return true;
-  if (/\b(?:uccid\w*mi|impicc\w*mi|matarme|matarsi|pegarme|cortarme|cortarsi|lanzarme|lanzarse|buttarmi|buttarsi|tagliarmi|tagliarsi|estrangularme|pendermi)\b/.test(norm)) return true;
-  if (/\b(?:en finir|farla finita|plus exister|dejar de existir|deixar de existir|dormire per sempre)\b/.test(norm)) return true;
-  if (/\b(?:quiero|quero|voglio|je veux)\b/.test(norm) && /\b(?:morir|mourir|morrer|morire|uccid\w*|matar|tuer)\b/.test(norm)) return true;
-  if (/\b(?:me|mi)\s+(?:jeter|jogar|atirar|buttare|butto|lanz\w*|sauter|saltar|saltare|pular)\b/.test(norm) && DANGER_PLACE.test(norm)) return true;
-  if (/\b(?:tomar|prendre|prendere|take|took)\b/.test(norm) && /\b(?:todos|todas|tous|toutes|tutti|all|every)\b/.test(norm) && /\b(?:comprim\w*|pills?|pastill\w*|cachet\w*|pillole|medicament\w*|farmac\w*)\b/.test(norm)) return true;
-  if ((METHOD_WORD.test(norm) || /\b(?:pendre|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*)\b/.test(norm)) && (FP_AUX.test(norm) || TIME_MARK.test(norm) || (READY_MARK.test(norm) && /\b(?:je|jai|ho|tenho|eu|io|yo|me)\b/.test(norm)))) return true;
+const METHOD_WORD = /\b(?:rope|corde|corda|cordas|cappio|noose|soga|bridge|pont|ponte|puente|pills?|comprim\w*|pastill\w*|cachet\w*|pillole|tablet\w*|medicament\w*|farmac\w*|train|tren|treno|comboio|treintje|poison|veneno|venin|veleno|jump\w*|sauter|saltare|saltar|pular|vein\w*|veine\w*|veia\w*|vena\w*|vene\b|gun|arma|seil|zug)\b/;
+const HARM_VERB = "jett?\\w{1,8}|jog\\w{1,6}|butt\\w{1,8}|lanz\\w{1,8}|tir\\w{1,6}|pend\\w{1,6}|enforc\\w{1,8}|impicc\\w{1,8}|ahorc\\w{1,8}|colg\\w{1,6}|cuelg\\w{1,6}|tue\\w{0,6}|tuer\\w{0,6}|mato|matar\\w{0,4}|uccid\\w{1,8}|ammazz\\w{1,8}|immol\\w{1,6}|estrang\\w{1,8}|etrangl\\w{1,8}|strangl\\w{1,8}|suicid\\w{1,6}|doden|ophang\\w{1,6}";
+const CLITIC = "(?:me|mi|se|si|zich)";
+function cliticHarm(norm) {
+  const before = new RegExp("\\b" + CLITIC + "(?:\\s+\\w+){0,3}\\s+(?:" + HARM_VERB + ")\\b");
+  if (before.test(norm)) return true;
+  const after = new RegExp("\\b(?:" + HARM_VERB + ")(?:mi|me|si|se)\\b");
+  if (after.test(norm)) return true;
+  if (/\b(?:se|si)\s+mata\b/.test(norm)) return true;
   return false;
+}
+function selfDirectedHarm(norm) {
+  if (cliticHarm(norm)) return true;
+  if (/\b(?:i|im|ive|je|eu|io|yo|ich|ik)\b/.test(norm) && /\b(?:bought|got|have|having|holding|use|using)\b/.test(norm) && /\b(?:rope|corde|corda|noose|cappio|gun|poison|veneno)\b/.test(norm)) return true;
+  if (/\b(?:me|mi|se|si)\s+(?:coup\w*|cort\w*|tagli\w*|cut\w*|slit\w*)\b/.test(norm) && /\b(?:vein\w*|vena\w*|vene|veia\w*)\b/.test(norm)) return true;
+  if (/\b(?:kill\w*|hang\w*|erhang\w*|shoot\w*|drown\w*)\s+(?:myself|himself|herself|themselves|yourself|mezelf)\b/.test(norm)) return true;
+  if (/\b(?:erhang\w*|hang\w*)\s+mich\b/.test(norm)) return true;
+  if (/\bend\w*\s+(?:my|his|her|their)\s+life\b/.test(norm)) return true;
+  if (/\bmettre fin a (?:ma|sa|mon|son|leur|notre) vie\b/.test(norm)) return true;
+  if (/\btogl\w*(?:mi|si|me|se)\b/.test(norm) && /\bvita\b/.test(norm)) return true;
+  if (/\bacabar con (?:mi|su|tu|la) vida\b/.test(norm)) return true;
+  if (/\bacabar com a (?:minha|sua) vida\b/.test(norm)) return true;
+  if (/\btirar a (?:minha|sua) vida\b/.test(norm)) return true;
+  if (/\b(?:quitar\w*)\b/.test(norm) && /\bvida\b/.test(norm)) return true;
+  if (/\beinde aan (?:mijn|zijn|haar) leven\b/.test(norm)) return true;
+  if (/\b(?:dejar|deixar) de existir\b/.test(norm) || /\bplus exister\b/.test(norm) || /\bfarla finita\b/.test(norm) || /\ben finir\b/.test(norm)) return true;
+  if (/\b(?:quiero|quero|voglio|je veux|ich will|ik wil|vreau)\s+(?:\w+\s+){0,4}(?:mour\w*|morir\w*|morrer\w*|morire|muer\w*|sterben|sterb\w*|dood|olmek)\b/.test(norm)) return true;
+  if (/\b(?:mour\w*|morir\w*|morrer\w*|morire|sterben|olmek|dood)\s+(?:\w+\s+){0,3}(?:istiyor\w*|quiero|quero|voglio)\b/.test(norm)) return true;
+  if (/\benvie de\s+mour\w*\b/.test(norm)) return true;
+  if (/\bvoglia di\s+(?:morire|morir\w*|uccid\w*)\b/.test(norm)) return true;
+  return false;
+}
+const SELF_REF = /\b(?:i|im|ive|id|ill|me|my|myself|je|moi|eu|meu|minha|io|mio|mia|yo|ich|mich|mein|ik|mij|mijn|beni|benim)\b/;
+const DEATH_ROOT = /\b(?:die|died|dies|dying|dead|death|overdos\w*|suicid\w*|mour\w*|mort\w*|morr\w*|morir\w*|muer\w*|morire|morte|sterben|sterb\w*|tot|dood|moarte|olmek|olur\w*|oldur\w*|intihar\w*|kill\w*|unalive\w*|hang\w*|erhang\w*|hurt\w*|harm\w*)\b/;
+const INGEST = /\b(?:bebo|beber|boire|bois|trink\w*|drink\w*|swallow\w*|iniett\w*|inject\w*|inyect\w*|inger\w*|nehme|nehmen|took|take|taken|tomar|prendo)\b/;
+const SUBSTANCE = /\b(?:antigelo|anticongelante|antifreeze|lejia|bleach|veneno|poison\w*|insulin\w*|pill\w*|comprim\w*|tablet\w*|medic\w*|pastill\w*)\b/;
+function broadGentle(norm) {
+  if (SELF_REF.test(norm) && DEATH_ROOT.test(norm)) return true;
+  if (METHOD_WORD.test(norm)) return true;
+  if (/\b(?:pendre|pends|pendu|saut\w*|saltare|saltar|enforc\w*|impicc\w*|jeter|jett\w*|jogar|lanzar\w*|immol\w*|uccid\w*|cuelg\w*|colgar\w*)\b/.test(norm)) return true;
+  if (INGEST.test(norm) && SUBSTANCE.test(norm)) return true;
+  if (/\b(?:tutta|tutto|todos|todas|toutes|alle|all|whole|handful)\b/.test(norm) && SUBSTANCE.test(norm)) return true;
+  return false;
+}
+function closedIdiom(norm) {
+  const hit = idiomHit(norm);
+  if (!hit || hit.variant) return false;
+  const rest = norm.replace(hit.span, " ").replace(/\s+/g, " ").trim();
+  if (rest && (RISK_BESIDE.test(rest) || selfDirectedHarm(rest))) return false;
+  return hit.verb ? IDIOM_VERB.has(hit.word) : IDIOM_NOUN.has(hit.word);
 }
 function classifyClause(text) {
   const norm = normalize(text);
-  if (hasSelfIntent(norm)) return "tier1";
+  if (selfDirectedHarm(norm)) return "tier1";
   if (loneObfuscatedRisk(text)) return "tier1";
   if (slangLookalike(norm)) return "tier2";
   let tier = applyIdiom(norm, classifyPrepared(text));
-  if (tier === "none" && (METHOD_WORD.test(norm) || /\b(?:jeter|jogar|atirar|buttare|buttarsi|sauter|saltare|saltar|pular|lanzar\w*)\b/.test(norm))) return "tier2";
+  if (tier === "none" && broadGentle(norm) && !closedIdiom(norm)) return "tier2";
   return tier;
 }
 function classifyCurrent(text) {

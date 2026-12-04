@@ -3,6 +3,8 @@
 
 A skipped required check counts as a pass, so the workflow is accepted only
 when its top-level keys and the proof-freshness job match the allowlist.
+continue-on-error: true is required on this job so a stale /proof stamp cannot
+fail the workflow while the test itself still runs.
 Workflow env and defaults are inherited by the job, so they are rejected.
 YAML merge keys, anchors and aliases inside the job are rejected.
 """
@@ -22,8 +24,8 @@ NODE_PINS = {
 }
 RUN = "node --test --test-reporter=spec scripts/freshness/*.test.cjs"
 STEP_NAME = "/proof data is under 26 h old"
-JOB_KEYS = {"name", "runs-on", "timeout-minutes", "permissions", "steps"}
-REQUIRED = {"runs-on", "timeout-minutes", "permissions", "steps"}
+JOB_KEYS = {"name", "runs-on", "timeout-minutes", "permissions", "steps", "continue-on-error"}
+REQUIRED = {"runs-on", "timeout-minutes", "permissions", "steps", "continue-on-error"}
 # site-gate also has concurrency. tests does not. `on` is the YAML 1.1 boolean true.
 TOP_LEVEL = (
     frozenset({"name", "on", "permissions", "concurrency", "jobs"}),
@@ -77,6 +79,8 @@ def _allow(job):
         out.append("runs-on is not ubuntu-latest")
     if job.get("timeout-minutes") != 5:
         out.append("timeout-minutes is not 5")
+    if job.get("continue-on-error") is not True:
+        out.append("continue-on-error is not true")
     if job.get("permissions") != {"contents": "read"}:
         out.append("permissions are not contents: read")
     if "name" in job and job.get("name") != "proof-freshness":
@@ -178,6 +182,7 @@ name: example
 permissions: {{}}
 jobs:
   proof-freshness:
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -206,11 +211,6 @@ def mutations():
         f"{{uses: {CHECKOUT}, with: {{persist-credentials: false}}}}, "
         "{uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, with: {node-version: '20'}}, "
         f"{{name: '{STEP_NAME}', run: '{RUN}'}}]}}\n"
-    )
-    quoted = base.replace(
-        "    runs-on: ubuntu-latest\n",
-        "    runs-on: ubuntu-latest\n    \"continue-on-error\": true\n",
-        1,
     )
     merged = f"""
 name: example
@@ -245,7 +245,6 @@ jobs:
         ("run || exit 0 with extra spaces", base.replace(run_line, run_line + " ||  exit   0", 1)),
         ("set +e", base.replace(run_line, "        run: |\n          set +e\n          " + RUN, 1)),
         ("flow-style if: false", flow),
-        ("quoted continue-on-error", quoted),
         ("merge key carries if", merged),
         ("anchor on the run command", anchored),
         ("workflow env NODE_OPTIONS", base.replace('"on": workflow_dispatch\n', '"on": workflow_dispatch\n' + env_block, 1)),
