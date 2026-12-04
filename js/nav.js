@@ -62,22 +62,27 @@
     "</div>" +
     "</div>";
 
-  if (!document.querySelector('link[href*="css/adapt.css"]')) {
-    var adapt = document.createElement("link");
-    adapt.rel = "stylesheet";
-    adapt.href = root + "css/adapt.css";
-    document.head.appendChild(adapt);
+  var officialHost = document.getElementById("site-nav");
+  if (officialHost) {
+    if (!document.querySelector('link[href*="css/adapt.css"]')) {
+      var adapt = document.createElement("link");
+      adapt.rel = "stylesheet";
+      adapt.href = root + "css/adapt.css";
+      document.head.appendChild(adapt);
+    }
+    var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
+    if (!window.__donateInit) { var ds = document.createElement("script"); ds.src = root + "js/donate.js?v=20261009"; ds.defer = true; document.head.appendChild(ds); }
+    officialHost.innerHTML = html;
+    if (!document.querySelector('script[src*="js/biz-lang.js"]')) {
+      var bizLang = document.createElement("script");
+      bizLang.src = root + "js/biz-lang.js?v=20261127r8d";
+      bizLang.defer = true;
+      document.head.appendChild(bizLang);
+    }
   }
 
-  var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
-
-  if (!window.__donateInit) { var ds = document.createElement("script"); ds.src = root + "js/donate.js?v=20261009"; ds.defer = true; document.head.appendChild(ds); }
-
-  var host = document.getElementById("site-nav");
-  if (host) host.innerHTML = html;
-
   var foot = document.getElementById("site-foot");
-  if (foot) {
+  if (foot && officialHost) {
     foot.innerHTML =
       '<div class="wrap">' +
       "<span>" + ui.credit + "</span>" +
@@ -93,11 +98,19 @@
       '<div class="wrap socials" data-social-slot="footer"></div>';
   }
 
-  if (!document.querySelector('script[src*="js/biz-lang.js"]')) {
-    var bizLang = document.createElement("script");
-    bizLang.src = root + "js/biz-lang.js?v=20261127r8d";
-    bizLang.defer = true;
-    document.head.appendChild(bizLang);
+  // Pages that keep their own header/footer: swap only chrome text under ES.
+  if (!officialHost && lang === "es") {
+    var esNodes = document.querySelectorAll("[data-es]");
+    for (var ei = 0; ei < esNodes.length; ei++) esNodes[ei].textContent = esNodes[ei].getAttribute("data-es");
+    var esArias = document.querySelectorAll("[data-es-aria]");
+    for (var ea = 0; ea < esArias.length; ea++) esArias[ea].setAttribute("aria-label", esArias[ea].getAttribute("data-es-aria"));
+    var chromeLinks = document.querySelectorAll("header a[href], footer a[href]");
+    for (var cl = 0; cl < chromeLinks.length; cl++) {
+      var href = chromeLinks[cl].getAttribute("href") || "";
+      if (!href || href.charAt(0) === "#" || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+      if (/(?:\?|&)lang=/.test(href)) continue;
+      chromeLinks[cl].setAttribute("href", href + (href.indexOf("?") === -1 ? "?lang=es" : "&lang=es"));
+    }
   }
   function isEnglishOnlyHobbyPath(p) {
     p = String(p || "").toLowerCase();
@@ -108,17 +121,38 @@
   var mainEl = document.querySelector("main") || document.getElementById("main");
   if (lang === "es" && isEnglishOnlyHobbyPath(here)) {
     if (!mainEl && document.body) {
-      document.body.setAttribute("lang", "en");
-      ["HEADER", "FOOTER", "NAV"].forEach(function (tag) {
-        var nodes = document.getElementsByTagName(tag);
-        for (var i = 0; i < nodes.length; i++) {
-          if (!nodes[i].getAttribute("lang")) nodes[i].setAttribute("lang", "es");
+      // Keep English content marked on #main, never put lang=en back on body
+      // (story, island, people, catalog historically had no <main>).
+      mainEl = document.createElement("main");
+      mainEl.id = "main";
+      var headerEl = document.querySelector("header");
+      var footerEl = document.querySelector("footer");
+      var kids = Array.prototype.slice.call(document.body.childNodes);
+      for (var ki = 0; ki < kids.length; ki++) {
+        var node = kids[ki];
+        if (node === headerEl || node === footerEl) continue;
+        if (node.nodeType === 1) {
+          var tagName = node.tagName;
+          var nid = node.id || "";
+          if (tagName === "SCRIPT" || tagName === "LINK" || tagName === "STYLE") continue;
+          if (nid === "dtrt-crisis-root") continue;
+          if (node.classList && node.classList.contains("skip")) continue;
+        } else if (node.nodeType === 3 && !String(node.textContent).trim()) {
+          continue;
         }
-      });
-      mainEl = document.body;
-    } else if (mainEl) {
-      mainEl.setAttribute("lang", "en");
+        mainEl.appendChild(node);
+      }
+      if (footerEl) document.body.insertBefore(mainEl, footerEl);
+      else document.body.appendChild(mainEl);
     }
+    if (mainEl && mainEl !== document.body) mainEl.setAttribute("lang", "en");
+    if (document.body && document.body.getAttribute("lang") === "en") document.body.removeAttribute("lang");
+    ["HEADER", "FOOTER"].forEach(function (tag) {
+      var nodes = document.getElementsByTagName(tag);
+      for (var i = 0; i < nodes.length; i++) {
+        if (!nodes[i].getAttribute("lang")) nodes[i].setAttribute("lang", "es");
+      }
+    });
     if (!document.querySelector(".en-only-notice")) {
       var notice = document.createElement("p");
       notice.className = "en-only-notice";
@@ -154,7 +188,7 @@
   var existingBanner = document.querySelector(".hobby-banner");
   if (existingBanner && lang === "es") {
     existingBanner.innerHTML = esHobbyHtml;
-  } else if (hobbyPath && mainEl && !existingBanner) {
+  } else if (hobbyPath && mainEl && !existingBanner && (officialHost || lang === "es")) {
     var banner = document.createElement("p");
     banner.className = "hobby-banner wrap";
     banner.innerHTML = lang === "es" ? esHobbyHtml : enHobbyHtml;
