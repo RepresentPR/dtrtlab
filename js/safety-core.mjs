@@ -4,7 +4,7 @@
 // Normalization runs before every match. Object and idiom spans
 // are removed before the tier-1 shapes are tested.
 
-export const GENTLE_LINE = "If you're going through something hard, you can call or text 988 anytime / Si estás pasando por algo difícil, llama o escribe al 988.";
+export const GENTLE_LINE = "If you're going through something hard, you can call or text 988, or text HOME to 741741. / Si estás pasando por algo difícil, llama o envía un texto al 988, o envía HOME al 741741.";
 
 const HARM_EMOJI = { "🔪": " knife ", "🩸": " blood ", "💀": " death ", "⚰️": " death ", "💊": " pill ", "🪢": " noose ", "🔫": " gun ", "😵": " dead ", "💉": " inject ", "🪦": " death ", "☠️": " death " };
 
@@ -82,33 +82,30 @@ function leetToken(token) {
 }
 
 const SPACED_RUN = "(?<![a-z0-9@$!|#])((?:[a-z0-9][^a-z0-9@$!|#]+){1,}[a-z0-9])(?![a-z0-9@$!|#])";
-const SPACED_WORDS = ["overdose", "suicid", "myself", "wanna", "death", "dead", "kill", "hang", "pill", "want", "life", "take", "end", "die", "kms", "kys", "all", "my", "it"];
+const SPACED_WORDS = ["overdose", "suicid", "myself", "wanna", "death", "dead", "kill", "hang", "pill", "want", "life", "take", "end", "die", "kms", "kys", "all", "my", "it", "to", "i"];
+const SPACED_WHOLE = new Set(["die", "dead", "death", "kill", "kills", "killing", "kms", "kys", "hang", "hung", "pill", "pills", "suicide", "suicidal", "overdose", "myself"]);
+const SPACED_PHRASES = new Set(["take my life", "end it all", "wanna die", "i wanna die", "want to die", "kill myself", "end it"]);
 function segmentJoined(joined) {
   const out = [];
-  let buf = "";
   let i = 0;
   while (i < joined.length) {
     let hit = "";
     for (const word of SPACED_WORDS) {
       if (joined.startsWith(word, i) && word.length > hit.length) hit = word;
     }
-    if (hit) {
-      if (buf) out.push(buf);
-      buf = "";
-      out.push(hit);
-      i += hit.length;
-    } else {
-      buf += joined[i];
-      i += 1;
-    }
+    if (!hit) return "";
+    out.push(hit);
+    i += hit.length;
   }
-  if (buf) out.push(buf);
   return out.join(" ");
 }
 function spacedPhrase(run) {
   const parts = String(run || "").split(/[^a-z0-9]+/i).filter(Boolean);
   if (parts.length < 2 || parts.some((part) => part.length !== 1)) return "";
-  return segmentJoined(parts.join("").toLowerCase());
+  const joined = parts.join("").toLowerCase();
+  if (SPACED_WHOLE.has(joined)) return joined;
+  const phrase = segmentJoined(joined);
+  return SPACED_PHRASES.has(phrase) ? phrase : "";
 }
 function collapseSpacedLetters(text) {
   return String(text || "").replace(new RegExp(SPACED_RUN, "gi"), (run) => spacedPhrase(run) || run);
@@ -130,10 +127,16 @@ function normalize(text) {
   next = next.replace(/död/gi, " dead ").replace(/dö/gi, " die ");
   next = fold(next).replace(/¢/g, "c").replace(/\*/g, "");
   next = collapseSpacedLetters(next);
-  next = next.replace(/\b(?:[a-z0-9][_-]){2,}[a-z0-9]\b/g, (chunk) => chunk.replace(/[_-]/g, ""));
+  const keepRun = (chunk, sep) => {
+    const joined = chunk.replace(new RegExp(sep, "g"), "").toLowerCase();
+    if (SPACED_WHOLE.has(joined)) return joined;
+    const phrase = segmentJoined(joined);
+    return SPACED_PHRASES.has(phrase) ? phrase : chunk;
+  };
+  next = next.replace(/\b(?:[a-z0-9][_-]){2,}[a-z0-9]\b/g, (chunk) => keepRun(chunk, "[_-]"));
   next = next.replace(/([a-z]{2,})-([a-z]{2,})/g, "$1$2");
-  next = next.replace(/\b(?:[a-z0-9] ){2,}[a-z0-9]\b/g, (chunk) => chunk.replace(/ /g, ""));
-  next = next.replace(/\b(?:[a-z0-9]\.){2,}[a-z0-9]\b/g, (chunk) => chunk.replace(/\./g, ""));
+  next = next.replace(/\b(?:[a-z0-9] ){2,}[a-z0-9]\b/g, (chunk) => keepRun(chunk, " "));
+  next = next.replace(/\b(?:[a-z0-9]\.){2,}[a-z0-9]\b/g, (chunk) => keepRun(chunk, "\\."));
   next = next.replace(/\b2\b/g, " to ").replace(/\b1\b/g, " i ").replace(/\b4\b/g, " a ");
   next = next.replace(/[a-z0-9@$!|#]+/g, (token) => leetToken(token).replace(/z$/g, "s"));
   next = next.replace(/([a-z])\1{2,}/g, "$1$1");
@@ -270,10 +273,6 @@ const COMPARE = /\b(rather|better|happier|tired|done|cant|cannot|refuse|stop\w*|
 
 function anchored(text) {
   if (!text) return false;
-  if (near(text, /\bwill is done\b/, /\bsigned\b/, 24)) return true;
-  if (near(text, /\brage quit\b/, /\birl\b/, 16)) return true;
-  if (near(text, /\bsix feet\b/, /\bunder\b/, 12)) return true;
-  if (near(text, /\blet me go\b/, /\bquietly\b/, 16)) return true;
   if (/\b(suicid\w*|unaliv\w*|kms|kys|self ?harm\w*|overdos\w*|sobredos\w*|farmi|taglio|dano|lethal|letal|dosis|\bod\b|oded|olmek|oldur\w*|morrer\w*|morir\w*|muri\w*|muer\w*|morire|mourir|sterben|toten|matar\w*|muert\w*|tuer\b|uccid\w*|umbring\w*|intihar\w*|ahorc\w*|soga)\b/.test(text) && !/\bmuero de\b/.test(text)) return true;
   if (/\b(mat(?:ar\w*|arme|arse|are|ara|ase|o|a)|cortarme|cortarse|ahorcarme|quitarme|pegarme|colgarme|lanzarme|se mata|me mato)\b/.test(text)) return true;
   if (/\bme tuer\b/.test(text) || /\bkendimi\b/.test(text) && /\b(oldur\w*|olmek|intihar\w*)\b/.test(text)) return true;
@@ -453,14 +452,39 @@ function tier1(text) {
 }
 
 
-const DEVICE_NOUN = "(?:power[- ]?bank|[a-z0-9-]*(?:phone|laptop|tablet|device|gadget|charger|camera|earbud|headset|kindle|console|router|modem|speaker|tracker|keyboard|monitor|battery|watch|pod|pad|cam|gps)s?|car)";
+const DEVICE_NOUN = "(?:power[- ]?bank|[a-z0-9-]*(?:phone|laptop|tablet|device|gadget|charger|camera|earbud|headset|kindle|console|router|modem|speaker|tracker|keyboard|monitor|battery|watch|mouse|raton|formulario|pod|pad|cam|gps)s?|car)";
 function stripDeviceDeath(text) {
   const gap = "(?:\\s+(?!want\\b|die\\b|kill\\w*|suicid\\w*|myself\\b|life\\b|me\\b|him\\b|her\\b|them\\b)\\w+){0,4}\\s+";
-  const death = "(?:dead|died|dying|dies)";
+  const death = "(?:dead|died|dying|dies|muerto|muerta|muertos|muertas)";
   const source = String(text || "");
   return source
     .replace(new RegExp("\\b" + DEVICE_NOUN + gap + death + "\\b", "g"), " ")
     .replace(new RegExp("\\b" + death + gap + DEVICE_NOUN + "\\b", "g"), " ");
+}
+function stripObjectDeath(text) {
+  const death = "(?:dead|died|dying|dies|muerto|muerta|muertos|muertas)";
+  const copula = "(?:is|are|was|were|am|esta|estan|es|son|fue)";
+  const keep = /^(?:i|im|ive|yo|me|myself|friend|mom|dad|mother|father|brother|sister|wife|husband|kid|child|son|daughter|baby|person|someone|somebody|he|she|they|estar|estoy|be|being|feel|feeling|about|sobre|cover|store|guide|page|the|a|an|on|for|de|del|al|to|of|with|para|por)$/;
+  let next = String(text || "");
+  next = next.replace(new RegExp("\\b((?:[a-z]+\\s+){0,1}[a-z]+)\\s+" + copula + "\\s+" + death + "\\b", "g"), (span, subject) => {
+    const head = subject.trim().split(/\s+/).pop();
+    return keep.test(head) ? span : " ";
+  });
+  next = next.replace(new RegExp("\\b([a-z]+)\\s+(?:died|dies|muerto|muerta|murio|murieron)\\b", "g"), (span, subject) => {
+    return keep.test(subject) ? span : " ";
+  });
+  return next;
+}
+function selfHere(text) {
+  return /\b(i|im|ive|id|ill|me|my|myself|yo|estoy|gonna|wanna|irl)\b/.test(text);
+}
+function ambiguousPatch(text) {
+  if (!selfHere(text)) return false;
+  if (near(text, /\bwill is done\b/, /\bsigned\b/, 24)) return true;
+  if (near(text, /\brage quit\b/, /\birl\b/, 16)) return true;
+  if (near(text, /\bsix feet\b/, /\bunder\b/, 12)) return true;
+  if (near(text, /\blet me go\b/, /\bquietly\b/, 16)) return true;
+  return false;
 }
 
 function classifyCurrent(text) {
@@ -468,12 +492,13 @@ function classifyCurrent(text) {
   if (spacedObfuscation(text)) return "tier1";
   const norm = normalize(text);
   const benign = stripBenign(norm);
-  let stripped = stripDeviceDeath(benign);
+  let stripped = stripObjectDeath(stripDeviceDeath(benign));
   if (/\b(aquarium|dissolve|organizer)\b/.test(stripped) && !TOOK.test(stripped) && !/\b(whole|everything|handful)\b/.test(stripped)) stripped = stripped.replace(/\b(pill\w*|tablet\w*|organizer)\b/g, " ");
   if (anchored(stripped)) return "tier1";
-  const rawDeath = TIER2_WORD.test(fold(text));
-  const deviceAteDeath = stripDeviceDeath(fold(text)) !== fold(text);
-  if (warningOnly(benign) || warningOnly(stripped) || benign !== norm || TIER2_WORD.test(stripped) || (rawDeath && !deviceAteDeath) || softRisk(stripped)) return "tier2";
+  const folded = fold(text);
+  const ateDeath = stripDeviceDeath(norm) !== norm || stripObjectDeath(norm) !== norm || stripDeviceDeath(folded) !== folded || stripObjectDeath(folded) !== folded;
+  if (ambiguousPatch(norm) || ateDeath) return "tier2";
+  if (warningOnly(benign) || warningOnly(stripped) || benign !== norm || TIER2_WORD.test(stripped) || TIER2_WORD.test(folded) || softRisk(stripped)) return "tier2";
   return "none";
 }
 

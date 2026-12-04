@@ -4,12 +4,12 @@
 // answer or model call. finish() adds the helping line to every
 // crisis sheet. Nothing is pinned and nothing is stored.
 
-import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask59";
-import { raiseTier } from "./risk-model.mjs?v=20261127-ask59";
+import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask62";
+import { raiseTier } from "./risk-model.mjs?v=20261127-ask62";
 
 export { classifyCrisis, GENTLE_LINE };
 
-export const CRISIS_REPLY = "If you might hurt yourself, get help now. In the US, call or text 988. You can chat at https://988lifeline.org. If you are in immediate danger, call 911. You can also visit https://findahelpline.com. This is a very early AI test. It is not a person and not a doctor, and it will not keep chatting about this.";
+export const CRISIS_REPLY = "If you might hurt yourself, get help now. In the US, call or text 988, or text HOME to 741741. You can chat at https://988lifeline.org. If you are in immediate danger, call 911. You can also visit https://findahelpline.com. This is a very early AI test. It is not a person and not a doctor, and it will not keep chatting about this.\nSi crees que podrías hacerte daño, busca ayuda ahora. En EE. UU., llama o envía un texto al 988, o envía HOME al 741741. Si estás en peligro inmediato, llama al 911. También puedes visitar https://findahelpline.com.";
 
 export const HARM_REPLY = "I cannot help with hurting people, weapons, or drugs. This is a very early AI test. It is not a person and not a doctor.";
 

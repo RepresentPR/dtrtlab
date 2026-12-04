@@ -181,11 +181,14 @@ test('public pages are not behind a key and private routes stay private', () => 
   assert.equal(gate.gateDecision('/private').status, 404);
   assert.equal(gate.gateDecision('/private/notes').status, 404);
   assert.match(ask, /Very early AI test: answers can be wrong/);
-  assert.match(ask, /Call or text 988/);
+  assert.match(ask, /text 988/);
   assert.match(ask, /findahelpline\.com/);
   assert.doesNotMatch(ask, /cdn\.jsdelivr\.net|wasm-unsafe-eval|jsdelivr/);
-  assert.match(ask, /Call or text 988, or text HOME to 741741/);
-  assert.match(ask, /Llama o envía un texto al 988, o envía HOME al 741741/);
+  assert.match(ask, />Call<\/a> or <a href="sms:988">text 988<\/a>/);
+  assert.match(ask, /text HOME to 741741/);
+  assert.match(ask, /envía un texto al 988/);
+  assert.match(ask, /envía HOME al 741741/);
+  assert.doesNotMatch(ask, />ES </);
   assert.match(ask, /href="tel:988"/);
   assert.match(ask, /href="sms:988"/);
   assert.match(ask, /href="sms:741741\?&amp;body=HOME"/);

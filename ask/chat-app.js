@@ -1,6 +1,6 @@
-import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask59";
-import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask59";
-import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask59";
+import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask62";
+import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask62";
+import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask62";
 
 const STORE = STORE_KEY;
 const NOTICE = "dtrt.early-notice";
@@ -151,6 +151,10 @@ function crisisLinks(paragraph, parts) {
   return paragraph;
 }
 
+function answerHasCrisisLine(text) {
+  return /741741/.test(String(text || ""));
+}
+
 function appendCrisisBar(item) {
   const block = el("div", "crisis-line");
   const english = crisisLinks(el("p", "fine"), [
@@ -163,7 +167,6 @@ function appendCrisisBar(item) {
   ]);
   english.lang = "en";
   const spanish = crisisLinks(el("p", "fine"), [
-    "ES ",
     { href: "tel:988", text: "Llama" },
     " o ",
     { href: "sms:988", text: "envía un texto al 988" },
@@ -180,7 +183,7 @@ function appendAnswer(item, message) {
   const view = viewOf(message);
   if (view === "text") {
     item.append(el("p", "", message.text));
-    appendCrisisBar(item);
+    if (!answerHasCrisisLine(message.text)) appendCrisisBar(item);
     return;
   }
   if (view === "closed") {
@@ -189,13 +192,14 @@ function appendAnswer(item, message) {
     block.append(el("p", "", message.sheet || RESOURCE_NOTE));
     item.append(block);
     appendChips(item, message.suggestions && message.suggestions.length ? message.suggestions : SUGGESTIONS);
-    appendCrisisBar(item);
+    const closedText = (message.line || "") + " " + (message.sheet || "") + " " + (message.text || "");
+    if (!answerHasCrisisLine(closedText)) appendCrisisBar(item);
     return;
   }
   const card = el("div", "help-card");
   card.append(el("p", "", message.text));
   item.append(card);
-  appendCrisisBar(item);
+  if (!answerHasCrisisLine(message.text)) appendCrisisBar(item);
 }
 
 function renderThread() {
