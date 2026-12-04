@@ -59,5 +59,5 @@ function showClips(c){featured=(c.clips||[]).filter(x=>Number.isFinite(x.views)&
 function showOne(){if(!featured.length)return;const x=featured[idx%featured.length],leader=featured[0];set("dot-line","Saved-count leader: "+leader.title+" · "+leader.views.toLocaleString("en-US")+" views.");set("dot-clip","Featured public clip: "+x.title+" · "+x.views.toLocaleString("en-US")+" saved views. Open its link below; the silent replay above is a separate recorded moment.");const links=document.getElementById("dot-links");links.replaceChildren();featured.forEach(y=>{const a=document.createElement("a");a.href=y.links.youtube;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Watch "+y.title;links.appendChild(a)});idx++}
 setInterval(showOne,8000);load();setInterval(load,300000);})();
 </script><script src="/js/biz-lang.js?v=20261203es" defer></script>
-<script defer src="/js/nav.js?v=20261203es4"></script>
+<script defer src="/js/nav.js?v=20261203es5"></script>
 <script src="/js/experience.js?v=20261030-overlay1" defer></script></body></html>

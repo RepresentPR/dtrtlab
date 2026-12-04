@@ -63,7 +63,12 @@
     "</div>";
 
   var officialHost = document.getElementById("site-nav");
-  if (officialHost) {
+  // Showcase and other pages without #site-nav historically received
+  // adapt/identity/donate. Dropping them was a side effect of protecting
+  // native-chrome blog/thanks (header.header / header.top). Restore for
+  // everyone except those native-chrome pages.
+  var nativeChrome = !officialHost && !!(document.querySelector("header.header, header.top"));
+  if (!nativeChrome) {
     if (!document.querySelector('link[href*="css/adapt.css"]')) {
       var adapt = document.createElement("link");
       adapt.rel = "stylesheet";
@@ -72,13 +77,15 @@
     }
     var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
     if (!window.__donateInit) { var ds = document.createElement("script"); ds.src = root + "js/donate.js?v=20261009"; ds.defer = true; document.head.appendChild(ds); }
-    officialHost.innerHTML = html;
     if (!document.querySelector('script[src*="js/biz-lang.js"]')) {
       var bizLang = document.createElement("script");
       bizLang.src = root + "js/biz-lang.js?v=20261127r8d";
       bizLang.defer = true;
       document.head.appendChild(bizLang);
     }
+  }
+  if (officialHost) {
+    officialHost.innerHTML = html;
   }
 
   var foot = document.getElementById("site-foot");
@@ -99,9 +106,50 @@
   }
 
   // Pages that keep their own header/footer: swap only chrome text under ES.
+  // data-es values may include allowlisted markup (<a href>, <b>, <strong>, <em>).
+  // Never use textContent for those (it would show raw tags) and never assign innerHTML.
+  function applyDataEs(el, raw) {
+    raw = String(raw || "");
+    if (!/[<>]/.test(raw)) {
+      el.textContent = raw;
+      return;
+    }
+    el.textContent = "";
+    var re = /<a\s+href\s*=\s*(['"])([^'"]*)\1\s*>([\s\S]*?)<\/a>|<b>([\s\S]*?)<\/b>|<strong>([\s\S]*?)<\/strong>|<em>([\s\S]*?)<\/em>/gi;
+    var last = 0, m;
+    while ((m = re.exec(raw))) {
+      if (m.index > last) el.appendChild(document.createTextNode(raw.slice(last, m.index)));
+      if (m[2] != null) {
+        var href = m[2];
+        var text = m[3];
+        if (/^(?:javascript|data|vbscript):/i.test(String(href).trim())) {
+          el.appendChild(document.createTextNode(text));
+        } else {
+          var a = document.createElement("a");
+          a.setAttribute("href", href);
+          a.textContent = text;
+          el.appendChild(a);
+        }
+      } else if (m[4] != null) {
+        var b = document.createElement("b");
+        b.textContent = m[4];
+        el.appendChild(b);
+      } else if (m[5] != null) {
+        var s = document.createElement("strong");
+        s.textContent = m[5];
+        el.appendChild(s);
+      } else if (m[6] != null) {
+        var em = document.createElement("em");
+        em.textContent = m[6];
+        el.appendChild(em);
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < raw.length) el.appendChild(document.createTextNode(raw.slice(last).replace(/<[^>]*>/g, "")));
+  }
   if (!officialHost && lang === "es") {
     var esNodes = document.querySelectorAll("[data-es]");
-    for (var ei = 0; ei < esNodes.length; ei++) esNodes[ei].textContent = esNodes[ei].getAttribute("data-es");
+    for (var ei = 0; ei < esNodes.length; ei++) applyDataEs(esNodes[ei], esNodes[ei].getAttribute("data-es"));
     var esArias = document.querySelectorAll("[data-es-aria]");
     for (var ea = 0; ea < esArias.length; ea++) esArias[ea].setAttribute("aria-label", esArias[ea].getAttribute("data-es-aria"));
     var chromeLinks = document.querySelectorAll("header a[href], footer a[href]");
@@ -169,6 +217,18 @@
       else if (mainEl) host = mainEl;
       if (host) host.insertBefore(notice, host.firstChild);
     }
+    // Keep the ES notice above the short English chapter-hook / hero
+    // (experience.js may prepend the hook after this script runs).
+    function placeNoticeAboveHook() {
+      var n = document.querySelector(".en-only-notice");
+      if (!n) return;
+      var rootEl = n.parentNode || document.querySelector("main") || document.getElementById("main");
+      if (!rootEl || !rootEl.querySelector) return;
+      var hook = rootEl.querySelector(":scope > .chapter-hook");
+      if (hook && hook.parentNode) hook.parentNode.insertBefore(n, hook);
+    }
+    placeNoticeAboveHook();
+    setTimeout(placeNoticeAboveHook, 0);
     var readerEl = document.querySelector(".al-reader");
     if (readerEl) readerEl.setAttribute("lang", "en");
     var opening = document.getElementById("opening");
