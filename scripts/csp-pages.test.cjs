@@ -152,7 +152,23 @@ async function visitAll() {
                 const overlapH = Math.min(box.bottom, btnR.bottom) - Math.max(box.top, btnR.top);
                 firstHit.closeOverlaps = overlapW > 1 && overlapH > 1;
               }
-              return { skipped: false, brand: brandHit, first: firstHit, aria: btn.getAttribute('aria-expanded') };
+              const langEl = document.querySelector('#site-links a[hreflang="es"]') || document.querySelector('#site-links a[hreflang="en"]');
+              const langHit = probe(langEl);
+              if (langEl && !langHit.skipped) {
+                const crisis = document.getElementById('dtrt-crisis-root');
+                const langBox = visibleBox(langEl);
+                const cBox = crisis ? crisis.getBoundingClientRect() : null;
+                const overlapW = cBox ? (Math.min(langBox.right, cBox.right) - Math.max(langBox.left, cBox.left)) : 0;
+                const overlapH = cBox ? (Math.min(langBox.bottom, cBox.bottom) - Math.max(langBox.top, cBox.top)) : 0;
+                langHit.crisisOverlaps = overlapW > 1 && overlapH > 1;
+                const mid = document.elementsFromPoint(langHit.x, langHit.y) || [];
+                const top = mid[0];
+                const topIsCrisis = !!(top && (top.id === 'dtrt-crisis-root' || (top.closest && top.closest('#dtrt-crisis-root'))));
+                const inLang = mid.some((n) => n === langEl || langEl.contains(n) || (n.closest && n.closest('#site-links, header.nav, #site-nav')));
+                langHit.crisisOnTop = topIsCrisis && !inLang;
+                if (langHit.crisisOnTop) langHit.covered = true;
+              }
+              return { skipped: false, brand: brandHit, first: firstHit, lang: langHit, aria: btn.getAttribute('aria-expanded') };
             });
             if (menu && !menu.skipped) {
               menuChecked.push(pagePath);
@@ -161,6 +177,9 @@ async function visitAll() {
               }
               if (menu.first && !menu.first.skipped && !menu.first.missing && (menu.first.covered || menu.first.closeOverlaps)) {
                 menuFails.push({ page: pagePath, kind: 'first-item-covered', menu });
+              }
+              if (menu.lang && !menu.lang.skipped && !menu.lang.missing && (menu.lang.covered || menu.lang.crisisOnTop)) {
+                menuFails.push({ page: pagePath, kind: 'lang-toggle-covered', menu });
               }
             }
           }
@@ -200,5 +219,5 @@ test('open mobile menu does not cover the brand or the first item at 390', async
   const r = await results(t);
   if (!r) return;
   assert.ok(r.menuChecked.length > 0, 'expected to open a mobile menu on at least one page');
-  assert.equal(r.menuFails.length, 0, 'open menu covered the brand or first item at 390:\n' + JSON.stringify(r.menuFails, null, 2));
+  assert.equal(r.menuFails.length, 0, 'open menu covered the brand, first item, or EN/ES toggle at 390:\n' + JSON.stringify(r.menuFails, null, 2));
 });

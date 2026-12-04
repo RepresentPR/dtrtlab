@@ -219,6 +219,16 @@ test.describe('baked static site', () => {
     const live = fs.readFileSync(path.join(staged, 'live/index.html'), 'utf8');
     assert.doesNotMatch(live, /HQ password|id=["']lock["']|owner\.enc/i);
     assert.match(live, /lab\.html#public-results/);
+    assert.match(live, /css\/fonts\.css/);
+    assert.match(live, /css\/lab\.css/);
+    assert.match(live, /css\/adapt\.css/);
+    assert.match(live, /css\/identity\.css/);
+    assert.match(live, /css\/company-theme\.css/);
+    assert.match(live, /class="skip"/);
+    assert.match(live, /header class="nav" id="site-nav"/);
+    const esLive = fs.readFileSync(path.join(staged, 'es/live/index.html'), 'utf8');
+    assert.match(esLive, /css\/lab\.css/);
+    assert.match(esLive, /css\/adapt\.css/);
     assert.ok(fs.existsSync(path.join(ROOT, 'scripts/unserved/live-owner-dashboard.html')), 'dashboard source archived');
     assert.ok(fs.existsSync(path.join(ROOT, 'live/index.html')), 'git source of /live/ was not deleted');
     assert.equal(rels.includes('.nojekyll'), false);

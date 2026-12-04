@@ -30,7 +30,7 @@ function fixture({ worker = WORKER, gate = ['auction-ui.js', 'figtree.woff2'], s
   if (!fs.existsSync(path.join(root, '_routes.json'))) {
     fs.writeFileSync(path.join(root, '_routes.json'), JSON.stringify({
       version: 1,
-      include: ['/auction', '/auction/', '/bid', '/api', '/api/*'],
+      include: ['/auction', '/auction/', '/bid', '/api', '/api/*', '/live/owner.enc.json', '/es/live/owner.enc.json'],
       exclude: [],
     }));
   }
@@ -41,7 +41,7 @@ test('bundle copies the worker, required __gate files, and _routes.json when eve
   const { root, siteDir } = fixture();
   fs.writeFileSync(path.join(root, '_routes.json'), JSON.stringify({
     version: 1,
-    include: ['/auction', '/auction/', '/bid', '/api', '/api/*'],
+    include: ['/auction', '/auction/', '/bid', '/api', '/api/*', '/live/owner.enc.json', '/es/live/owner.enc.json'],
     exclude: [],
   }));
   assert.deepEqual(bundle(siteDir, root), []);
@@ -86,11 +86,15 @@ test('repo has no wrangler config and does not publish cloudflare/', () => {
   assert.match(fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), /^\s+- cloudflare$/m);
 });
 
-test('repo _routes.json only sends auction/api paths to Functions', () => {
+test('repo _routes.json only sends auction/api and live ciphertext paths to Functions', () => {
   const routes = JSON.parse(fs.readFileSync(path.join(ROOT, '_routes.json'), 'utf8'));
   assert.equal(routes.version, 1);
-  for (const need of ['/auction', '/auction/', '/bid']) assert.ok(routes.include.includes(need), need);
+  for (const need of ['/auction', '/auction/', '/bid', '/live/owner.enc.json', '/es/live/owner.enc.json']) {
+    assert.ok(routes.include.includes(need), need);
+  }
   assert.equal(routes.include.includes('/*'), false);
+  assert.equal(routes.include.includes('/live/*'), false);
+  assert.equal(routes.include.includes('/es/live/*'), false);
   assert.equal(routes.include.includes('/private'), false);
   assert.equal((routes.include || []).some((r) => r.startsWith('/__')), false);
 });

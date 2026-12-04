@@ -20,8 +20,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const REQUIRED_GATE = ['auction-ui.js', 'figtree.woff2'];
 const ROUTES_NAME = '_routes.json';
-const REQUIRED_ROUTES_INCLUDE = ['/auction', '/auction/', '/bid'];
-const FORBIDDEN_ROUTES_INCLUDE = ['/*', '/private', '/private/', '/private/*'];
+const REQUIRED_ROUTES_INCLUDE = ['/auction', '/auction/', '/bid', '/live/owner.enc.json', '/es/live/owner.enc.json'];
+const FORBIDDEN_ROUTES_INCLUDE = ['/*', '/private', '/private/', '/private/*', '/live/*', '/es/live/*'];
 
 function parseWorkerObject(src, name) {
   const needle = 'const ' + name + ' = ';
@@ -86,7 +86,10 @@ function routesErrors(data, label = ROUTES_NAME) {
     if (typeof rule !== 'string' || rule.length > 100) errs.push(`${label} rule is missing or longer than 100 characters`);
   }
   for (const need of REQUIRED_ROUTES_INCLUDE) {
-    if (!include.includes(need)) errs.push(`${label} must include ${need} so the auction stays on Functions`);
+    const why = need.includes('owner.enc.json')
+      ? 'so retired ciphertext 404s on Functions and never falls through to asset preservation'
+      : 'so the auction stays on Functions';
+    if (!include.includes(need)) errs.push(`${label} must include ${need} ${why}`);
   }
   for (const bad of FORBIDDEN_ROUTES_INCLUDE) {
     if (include.includes(bad)) errs.push(`${label} must not include ${bad} (static pages must not invoke Functions)`);
@@ -134,6 +137,11 @@ function bundle(site, root = ROOT) {
   if (errs.length) return errs;
   const cf = path.join(root, 'cloudflare');
   fs.copyFileSync(path.join(cf, '_worker.js'), path.join(site, '_worker.js'));
+  const headersFile = path.join(site, '_headers');
+  if (fs.existsSync(headersFile)) {
+    const bake = require('./bake-static.cjs');
+    bake.writeWorkerCsp(path.join(site, '_worker.js'), bake.cspFromHeadersFile(headersFile));
+  }
   fs.mkdirSync(path.join(site, '__gate'), { recursive: true });
   for (const f of REQUIRED_GATE) {
     fs.copyFileSync(path.join(cf, '__gate', f), path.join(site, '__gate', f));

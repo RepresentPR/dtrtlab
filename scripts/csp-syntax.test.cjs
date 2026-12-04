@@ -75,6 +75,9 @@ test('repo worker CSP and _headers tokenize with no invalid sources', () => {
   assert.ok(headerCsps.length > 0, 'repo _headers must declare CSP');
   for (const csp of headerCsps) {
     assert.deepEqual(auditCsp(csp, 'repo _headers').errors, []);
+    assert.equal(worker, csp, 'repo worker CSP must match repo _headers CSP');
+    assert.doesNotMatch(csp, /sha256-duy948QgcdRwtr9oZlr\/zpDTE4RwK8GzYwwl5PbPFVw/);
+    assert.match(csp, /'sha256-u\+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk='/);
   }
 });
 
@@ -89,8 +92,15 @@ test('staged _headers and every HTML meta CSP tokenize with no invalid sources',
       const a = auditCsp(csp, 'staged _headers');
       errors.push(...a.errors);
       const src = (csp.match(/script-src\s+([^;]+)/i) || [null, ''])[1];
-      assert.match(src, /'sha256-duy948QgcdRwtr9oZlr\/zpDTE4RwK8GzYwwl5PbPFVw='/);
       assert.match(src, /'sha256-u\+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk='/);
+      assert.doesNotMatch(src, /sha256-duy948QgcdRwtr9oZlr\/zpDTE4RwK8GzYwwl5PbPFVw/);
+    }
+    const { bundle } = require('./cf-pages-bundle.cjs');
+    const berrs = bundle(staged);
+    assert.deepEqual(berrs, []);
+    const workerCsp = readWorkerCsp(staged);
+    for (const csp of headerCsps) {
+      assert.equal(workerCsp, csp, 'bundled worker CSP must match staged _headers CSP');
     }
     const html = walkHtml(staged);
     assert.ok(html.length > 10, 'expected a full staged site');

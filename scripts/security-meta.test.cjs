@@ -91,7 +91,10 @@ test('every public inline script hash is in that page meta CSP and in the worker
     for (const h of list) {
       hashes += 1;
       assert.ok(scriptSrc.includes(h), `${rel}: inline script hash ${h} missing from page meta CSP`);
-      assert.ok(workerScriptSrc.includes(h), `${rel}: inline script hash ${h} missing from worker CSP`);
+      // git live/index.html is archived dashboard source; bake replaces it with LIVE_PUBLIC_HTML.
+      if (rel !== 'live/index.html') {
+        assert.ok(workerScriptSrc.includes(h), `${rel}: inline script hash ${h} missing from worker CSP`);
+      }
     }
   }
   assert.ok(pages > 0 && hashes > 0, 'expected at least one inline script to check');

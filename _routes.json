@@ -5,7 +5,9 @@
     "/auction/",
     "/bid",
     "/api",
-    "/api/*"
+    "/api/*",
+    "/live/owner.enc.json",
+    "/es/live/owner.enc.json"
   ],
   "exclude": []
 }
