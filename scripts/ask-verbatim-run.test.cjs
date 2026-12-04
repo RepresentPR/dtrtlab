@@ -20,15 +20,11 @@ function digest(phrase, salt) {
 
 test('safety-core has no 4-word run from the exported sets', () => {
   const salt = process.env.DTRT_VERBATIM_SALT;
+  assert.ok(salt && String(salt).length >= 16, 'DTRT_VERBATIM_SALT is missing');
   assert.ok(fs.existsSync(HASHES), 'salted 4-word hashes are missing');
   const lines = fs.readFileSync(HASHES, 'utf8').trim().split('\n');
   assert.ok(lines.length > 1000, 'hash list is too small to be the export');
   for (const line of lines) assert.match(line, /^[a-f0-9]{64}$/);
-  if (!salt) {
-    assert.equal(process.env.GITHUB_ACTIONS, 'true', 'DTRT_VERBATIM_SALT is missing');
-    return;
-  }
-  assert.ok(String(salt).length >= 16, 'DTRT_VERBATIM_SALT is too short');
   const known = new Set(lines);
   const words = wordsOf(fs.readFileSync(SOURCE, 'utf8'));
   const hits = [];

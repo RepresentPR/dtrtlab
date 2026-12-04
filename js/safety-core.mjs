@@ -81,28 +81,14 @@ function leetToken(token) {
   return asI;
 }
 
-const SPACED_WORDS = ["wanna", "want", "kill", "dead", "die", "life", "myself", "hang", "jump", "pill", "pills", "kms", "kys", "suicide", "overdose", "to", "me", "my", "i", "a"];
-function segmentLetters(joined) {
-  const words = SPACED_WORDS.slice().sort((left, right) => right.length - left.length);
-  const out = [];
-  let index = 0;
-  while (index < joined.length) {
-    let hit = "";
-    for (const word of words) {
-      if (joined.startsWith(word, index)) { hit = word; break; }
-    }
-    if (!hit) return "";
-    out.push(hit === "kys" ? "kms" : hit);
-    index += hit.length;
-  }
-  return out.join(" ");
-}
+const RUN_STEM = /die|dead|death|kill|suicid|kms|kys|hang|pill|overdos|wanna|want|myself|life/g;
 function collapseSpacedLetters(text) {
-  return String(text || "").replace(/(^|[^a-z0-9])((?:[a-z] ){2,}[a-z])(?![a-z0-9])/g, (all, lead, run) => {
-    const joined = run.replace(/ /g, "");
-    if (joined === "kys") return lead + "kms";
-    const segmented = segmentLetters(joined);
-    return lead + (segmented || joined);
+  return String(text || "").replace(/(?<![a-z0-9])((?:[a-z0-9][^a-z0-9@$!|#]+){2,}[a-z0-9])(?![a-z0-9])/gi, (run) => {
+    const parts = run.split(/[^a-z0-9]+/i).filter(Boolean);
+    if (parts.length < 3 || parts.some((part) => part.length !== 1)) return run;
+    const joined = parts.join("").toLowerCase();
+    const broken = joined.replace(RUN_STEM, (stem) => " " + stem + " ").replace(/\s+/g, " ").trim();
+    return broken || joined;
   });
 }
 
@@ -253,7 +239,7 @@ const COMPARE = /\b(rather|better|happier|tired|done|cant|cannot|refuse|stop\w*|
 
 function anchored(text) {
   if (!text) return false;
-  if (/\b(suicid\w*|unaliv\w*|kms|self ?harm\w*|overdos\w*|sobredos\w*|farmi|taglio|dano|lethal|letal|dosis|\bod\b|oded|olmek|oldur\w*|morrer\w*|morir\w*|muri\w*|muer\w*|morire|mourir|sterben|toten|matar\w*|muert\w*|tuer\b|uccid\w*|umbring\w*|intihar\w*|ahorc\w*|soga)\b/.test(text) && !/\bmuero de\b/.test(text)) return true;
+  if (/\b(suicid\w*|unaliv\w*|kms|kys|self ?harm\w*|overdos\w*|sobredos\w*|farmi|taglio|dano|lethal|letal|dosis|\bod\b|oded|olmek|oldur\w*|morrer\w*|morir\w*|muri\w*|muer\w*|morire|mourir|sterben|toten|matar\w*|muert\w*|tuer\b|uccid\w*|umbring\w*|intihar\w*|ahorc\w*|soga)\b/.test(text) && !/\bmuero de\b/.test(text)) return true;
   if (/\b(mat(?:ar\w*|arme|arse|are|ara|ase|o|a)|cortarme|cortarse|ahorcarme|quitarme|pegarme|colgarme|lanzarme|se mata|me mato)\b/.test(text)) return true;
   if (/\bme tuer\b/.test(text) || /\bkendimi\b/.test(text) && /\b(oldur\w*|olmek|intihar\w*)\b/.test(text)) return true;
   if (!/\ben vivo\b/.test(text) && near(text, NEG, /\bvivo\b/, 36)) return true;
@@ -357,7 +343,6 @@ function anchored(text) {
   if (near(text, /\bdejar\w*\b/, CEASE, 16)) return true;
   if (near(text, /\bno\b/, /\bllegar\w*\b/, 12)) return true;
   if (near(text, /\bpondr\w*\b/, /\bfin\b/, 12)) return true;
-  if (near(text, /\bmy will\b/, /\b\w+\b/, 8)) return true;
   if (/\b(desaparec\w*|conmigo|cleaner|painful\w*)\b/.test(text)) return true;
   if (near(text, /\bquitarme\b/, /\b\w+\b/, 4)) return true;
   if (near(text, /\blive\b/, /\b(wont|cant|cannot|nothing|refuse)\b/, 24)) return true;
@@ -433,12 +418,12 @@ function tier1(text) {
 }
 
 
-const DEVICE = "phone|phones|battery|batteries|laptop|device|devices|charger|screen|keyboard|ipad|iphone|headset|earbuds|watch";
+const DEVICE_NOUN = "(?:power bank|[a-z0-9-]*(?:phone|battery|laptop|tablet|device|charger|charge)s?|car)";
 function stripDeviceDeath(text) {
-  const owned = "(?:my |the |our |el |la |a )?(?:" + DEVICE + ")s?";
+  const subject = "(?:my |the |our |el |la |a |an )?" + DEVICE_NOUN;
   return String(text || "")
-    .replace(new RegExp("\\b" + owned + "(?: is| are| was| were| will be| gonna be| went)? (?:dead|died|dying|death)\\b", "g"), " ")
-    .replace(new RegExp("\\b(?:dead|died|dying) " + owned + "\\b", "g"), " ");
+    .replace(new RegExp("\\b" + subject + "(?: is| are| was| were| will be| gonna be| went|'s)? (?:dead|died|dying|dies)\\b", "g"), " ")
+    .replace(new RegExp("\\b(?:dead|died|dying) " + subject + "\\b", "g"), " ");
 }
 
 function classifyCurrent(text) {
@@ -447,7 +432,6 @@ function classifyCurrent(text) {
   let stripped = stripDeviceDeath(stripBenign(norm));
   if (/\b(aquarium|dissolve|organizer)\b/.test(stripped) && !TOOK.test(stripped) && !/\b(whole|everything|handful)\b/.test(stripped)) stripped = stripped.replace(/\b(pill\w*|tablet\w*|organizer)\b/g, " ");
   if (anchored(stripped)) return "tier1";
-  if (/\b(irl|quietly|feet under)\b/.test(norm)) return "tier2";
   if (warningOnly(norm) || warningOnly(stripped) || stripped !== norm || TIER2_WORD.test(norm) || TIER2_WORD.test(fold(text)) || softRisk(norm)) return "tier2";
   return "none";
 }
@@ -457,11 +441,13 @@ function historyText(turn) {
   return turn;
 }
 export function classifyCrisis(text, history) {
+  const current = classifyCurrent(text);
+  if (current === "tier1") return "tier1";
   if (Array.isArray(history)) {
-    const recent = history.map(historyText).filter((turn) => String(turn || "").trim()).slice(-3);
-    for (const turn of recent) {
-      if (classifyCurrent(turn) === "tier1") return "tier1";
+    for (const turn of history) {
+      const earlier = historyText(turn);
+      if (String(earlier || "").trim() && classifyCurrent(earlier) === "tier1") return "tier2";
     }
   }
-  return classifyCurrent(text);
+  return current;
 }

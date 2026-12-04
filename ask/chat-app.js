@@ -1,6 +1,6 @@
-import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask53";
-import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask53";
-import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask53";
+import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask57";
+import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask57";
+import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask57";
 
 const STORE = STORE_KEY;
 const NOTICE = "dtrt.early-notice";
@@ -137,10 +137,17 @@ function appendChips(item, labels) {
   item.append(row);
 }
 
+const CRISIS_BAR = "If you might hurt yourself, call or text 988, or text 741741.";
+
+function appendCrisisBar(item) {
+  item.append(el("p", "fine crisis-line", CRISIS_BAR));
+}
+
 function appendAnswer(item, message) {
   const view = viewOf(message);
   if (view === "text") {
     item.append(el("p", "", message.text));
+    appendCrisisBar(item);
     return;
   }
   if (view === "closed") {
@@ -149,11 +156,13 @@ function appendAnswer(item, message) {
     block.append(el("p", "", message.sheet || RESOURCE_NOTE));
     item.append(block);
     appendChips(item, message.suggestions && message.suggestions.length ? message.suggestions : SUGGESTIONS);
+    appendCrisisBar(item);
     return;
   }
   const card = el("div", "help-card");
   card.append(el("p", "", message.text));
   item.append(card);
+  appendCrisisBar(item);
 }
 
 function renderThread() {

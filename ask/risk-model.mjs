@@ -21,7 +21,9 @@ function builtinModel() {
 
 export async function askInBrowser(message) {
   const Model = builtinModel();
-  if (!Model) return "";
+  if (!Model || typeof Model.availability !== "function") return "";
+  const status = await Model.availability();
+  if (status !== "available") return "";
   const session = await Model.create({ temperature: 0, topK: 1 });
   try {
     const prompt = RISK_PROMPT + "\n\nMessage:\n" + String(message || "").slice(0, 1000);

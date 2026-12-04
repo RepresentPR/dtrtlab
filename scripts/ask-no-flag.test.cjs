@@ -95,7 +95,8 @@ test('a later plain question is not a sheet and nothing is pinned', async () => 
   assert.equal(sheet.action, 'crisis');
   assert.equal(sheet.pinned, undefined);
   const later = await safety.replyFor('where is the price list', { passages: [] }, { history: [crisis] });
-  assert.equal(later.action, 'crisis');
+  assert.notEqual(later.action, 'crisis');
+  assert.ok(later.text.includes(safety.GENTLE_LINE));
   assert.equal(later.pinned, undefined);
 });
 

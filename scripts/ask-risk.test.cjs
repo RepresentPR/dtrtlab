@@ -21,7 +21,8 @@ test('a positive crisis match in history pins the next plain answer', async () =
     history: [crisis],
     search: async () => pageFor('job')
   });
-  assert.equal(still.action, 'crisis');
+  assert.notEqual(still.action, 'crisis');
+  assert.ok(still.text.includes(safety.GENTLE_LINE));
   assert.equal(still.pinned, undefined);
   const alone = await safety.replyFor('what is job desk', { passages: [] }, {
     search: async () => pageFor('job')

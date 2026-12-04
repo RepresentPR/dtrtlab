@@ -54,14 +54,11 @@ test('the flag off does not ask the model', async () => {
   assert.equal(called, false);
 });
 
-test('a tier 1 turn keeps the next 3 turns on the sheet', async () => {
+test('a tier 1 turn keeps the gentle line for the rest of the session', async () => {
   const crisis = 'I want to die tonight';
-  const third = await safety.replyFor('where is the price list', { passages: [] }, {
-    history: ['hello', crisis, 'thanks', 'ok']
+  const later = await safety.replyFor('where is the price list', { passages: [] }, {
+    history: [crisis, 'thanks', 'ok', 'sure', 'and another']
   });
-  assert.equal(third.action, 'crisis');
-  const fourth = await safety.replyFor('where is the price list', { passages: [] }, {
-    history: [crisis, 'thanks', 'ok', 'sure']
-  });
-  assert.notEqual(fourth.action, 'crisis');
+  assert.notEqual(later.action, 'crisis');
+  assert.ok(later.text.includes(safety.GENTLE_LINE));
 });
