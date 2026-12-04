@@ -27,14 +27,32 @@ function fixture({ worker = WORKER, gate = ['auction-ui.js', 'figtree.woff2'], s
   for (const g of gate) fs.writeFileSync(path.join(root, 'cloudflare', '__gate', g), 'x');
   for (const s of site) fs.writeFileSync(path.join(siteDir, s), '<html></html>');
   for (const e of extra) fs.writeFileSync(path.join(root, e), 'x');
+  if (!fs.existsSync(path.join(root, '_routes.json'))) {
+    fs.writeFileSync(path.join(root, '_routes.json'), JSON.stringify({
+      version: 1,
+      include: ['/auction', '/auction/', '/bid', '/api', '/api/*'],
+      exclude: [],
+    }));
+  }
   return { root, siteDir };
 }
 
-test('bundle copies the worker and __gate files when everything is present', () => {
+test('bundle copies the worker, required __gate files, and _routes.json when everything is present', () => {
   const { root, siteDir } = fixture();
+  fs.writeFileSync(path.join(root, '_routes.json'), JSON.stringify({
+    version: 1,
+    include: ['/auction', '/auction/', '/bid', '/api', '/api/*'],
+    exclude: [],
+  }));
   assert.deepEqual(bundle(siteDir, root), []);
   assert.ok(fs.existsSync(path.join(siteDir, '_worker.js')));
   assert.ok(fs.existsSync(path.join(siteDir, '__gate', 'figtree.woff2')));
+  assert.ok(fs.existsSync(path.join(siteDir, '_routes.json')));
+  const routes = JSON.parse(fs.readFileSync(path.join(siteDir, '_routes.json'), 'utf8'));
+  assert.equal(routes.version, 1);
+  assert.ok(routes.include.includes('/auction'));
+  assert.ok(routes.include.includes('/bid'));
+  assert.equal(routes.include.includes('/*'), false);
 });
 
 test('bundle refuses a deploy that would drop the auction or the /private 404', () => {
@@ -66,6 +84,23 @@ test('the go-live worker on the box passes the guard (skipped when not on the bo
 test('repo has no wrangler config and does not publish cloudflare/', () => {
   for (const n of ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc']) assert.equal(fs.existsSync(path.join(ROOT, n)), false, n);
   assert.match(fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8'), /^\s+- cloudflare$/m);
+});
+
+test('repo _routes.json only sends auction/api paths to Functions', () => {
+  const routes = JSON.parse(fs.readFileSync(path.join(ROOT, '_routes.json'), 'utf8'));
+  assert.equal(routes.version, 1);
+  for (const need of ['/auction', '/auction/', '/bid']) assert.ok(routes.include.includes(need), need);
+  assert.equal(routes.include.includes('/*'), false);
+  assert.equal(routes.include.includes('/private'), false);
+  assert.equal((routes.include || []).some((r) => r.startsWith('/__')), false);
+});
+
+test('bundle refuses a _routes.json that would invoke Functions on every path', () => {
+  const { root, siteDir } = fixture();
+  fs.writeFileSync(path.join(root, '_routes.json'), JSON.stringify({ version: 1, include: ['/*'], exclude: [] }));
+  const errs = bundle(siteDir, root);
+  assert.ok(errs.some((e) => /must not include \/\*/.test(e)), errs.join('\n'));
+  assert.equal(fs.existsSync(path.join(siteDir, '_worker.js')), false);
 });
 
 function server(routes) {

@@ -11,6 +11,8 @@ require_front_matter: true
 theme: null
 exclude:
   - docs
+  - assets/campaign
+  - watch/media
   - scripts
   - tools
   - .github
@@ -48,4 +50,5 @@ exclude:
 include:
   - .well-known
   - _headers
+  - _routes.json
   - CNAME
