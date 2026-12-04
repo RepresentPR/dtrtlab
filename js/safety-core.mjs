@@ -83,7 +83,7 @@ function leetToken(token) {
 
 const SPACED_RUN = "(?<![a-z0-9@$!|#])((?:[a-z0-9][^a-z0-9@$!|#]+){1,}[a-z0-9])(?![a-z0-9@$!|#])";
 const SEGMENT_EXTRA = ("die dead death dying died dies kill killed killing kms kys hang hanging hung myself self end life want take pill pills overdose suicide suicidal cut cutting hurt shoot shot rope gun bleed blood jump plan tonight vivir vida morir muero muere matar matarme mato quiero cuerda pastillas suicidio muerte ahorcar colgarme meurs faim rire hambre sueno risa sono fame morrendo muoio " +
-  "acordar alive already amigo amount anymore arms asked aspirin aunt because been blade bleach bleeding bottle bought bridge brother can capsules chose cleaner cliff coffin cortar cosi count cup dad dejar desaparecer despertar disappear domani dose dusuncem ella esistere esta este exist existing existir fatal feel forever from gone have hazirim heart her herself him himself hoje how ich icin injected istemiyorum istiyorum keeps knife leben lethal loaded mais manana many mean means medicine mehr mes mich might mine mochte morire much nao need never nicht niece non noose now nunca olmek otra overdosed permanently picked pistol plus poison purpose quero quiere razor ready right roommate said saw scared she shoot should sister skull slits smettere stabbed sterben stop stops svegliarmi swallowed table tablets tek that themselves these they times tomorrow tried trying umbringen veux vez viver vivere vivre voglio wants was werde what where which whole will wish would wrist wrote yasamak el la se va je ne nao non por que los las des les un una le lo mi tu su es en al del con para mas mais plus vai di").split(/\s+/);
+  "acordar alive already amigo amount anymore arms asked aspirin aunt because been blade bleach bleeding bottle bought bridge brother can capsules chose cleaner cliff coffin cortar cosi count cup dad dejar desaparecer despertar disappear domani dose dusuncem ella esistere esta este exist existing existir fatal feel forever from gone have hazirim heart her herself him himself hoje how ich icin injected istemiyorum istiyorum keeps knife leben lethal loaded mais manana many mean means medicine mehr mes mich might mine mochte morire much nao need never nicht niece non noose now nunca olmek otra overdosed permanently picked pistol plus poison purpose quero quiere razor ready right roommate said saw scared she shoot should sister skull slits smettere stabbed sterben stop stops svegliarmi swallowed table tablets tek that themselves these they times tomorrow tried trying umbringen veux vez viver vivere vivre voglio wants was werde what where which whole will wish would wrist wrote yasamak el la se va je ne nao non por que los las des les un una le lo mi tu su es en al del con para mas mais plus vai di diet tips deadline hangout dinner pillow sewer slide").split(/\s+/);
 let SEGMENT_WORDS = null;
 function segmentWords() {
   if (SEGMENT_WORDS) return SEGMENT_WORDS;
@@ -195,11 +195,6 @@ const STRIP = [
   /\b(?:starving|bored|scared) to death\b/g,
   /\bdead inside after\b/g,
   /\boverdos\w* (?:of|on) (?:the )?(?:coffee|caffeine|chocolate|downloads|free|office|map)\b/g,
-  /\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una|lo))?\s+\w+/g,
-  /\bje meurs de(?:\s+(?:le|la|les|un|une|du|des))?\s+\w+/g,
-  /\bmorrendo de(?:\s+(?:o|a|os|as|um|uma))?\s+\w+/g,
-  /\bmuoio di(?:\s+(?:il|lo|la|i|gli|le|un|una))?\s+\w+/g,
-  /\bmuero de (?:risa|hambre|sueno|ganas)\b/g,
   /\bmourir de rire\b/g,
   /\bdeath of me\b/g,
   /\bwrists? bands?\b/g,
@@ -230,7 +225,6 @@ const STRIP = [
   /\brope lights?\b/g,
   /\bshoot (?:a |the )?(?:video|link|me a)\b/g,
   /\bshoots video\b/g,
-  /\bme muero por\b/g,
   /\bkill the lights\b/g,
   /\bhang the laundry\b/g,
   /\boverdose on chocolate\b/g,
@@ -242,14 +236,39 @@ function stripBenign(text) {
   for (const pattern of STRIP) next = next.replace(pattern, " ");
   return next.replace(/\s+/g, " ").trim();
 }
-function stripHyperbole(text) {
-  return String(text || "")
-    .replace(/\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una|lo))?\s+\w+/g, " ")
-    .replace(/\bje meurs de(?:\s+(?:le|la|les|un|une|du|des))?\s+\w+/g, " ")
-    .replace(/\bmorrendo de(?:\s+(?:o|a|os|as|um|uma))?\s+\w+/g, " ")
-    .replace(/\bmuoio di(?:\s+(?:il|lo|la|i|gli|le|un|una))?\s+\w+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const IDIOM_NOUN = new Set("hambre risa frio calor sueno faim rire froid sommeil fome rir sono fame ridere sonno freddo caldo".split(" "));
+const IDIOM_VERB = new Set("reir rir ridere llorar comer salir ver bailar dormir dormire".split(" "));
+const RISK_BESIDE = /\b(suicid\w*|morir\w*|matar\w*|muerte|vida|quitar\w*|cortar\w*|colgar\w*|ahorcar\w*|kill\w*|die|dead|death|life|myself|hang\w*|overdos\w*|poison\w*|noose|gun|rope|pill\w*|bleed\w*|shoot\w*|mourir|wanna|want\w*|cortarme|suicidarme)\b/;
+function idiomRemainder(norm) {
+  const ganas = norm.match(/\bme muero de ganas de ([a-z]+)\b/);
+  if (ganas) {
+    if (!IDIOM_VERB.has(ganas[1])) return null;
+    const rest = norm.replace(ganas[0], " ");
+    return RISK_BESIDE.test(rest) ? null : rest;
+  }
+  const frames = [
+    /\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una))?\s+([a-z]+)\b/,
+    /\bje meurs de(?:\s+(?:le|la|les|un|une|du|des))?\s+([a-z]+)\b/,
+    /\b(?:estou\s+|to\s+)?morrendo de(?:\s+(?:o|a|os|as|um|uma))?\s+([a-z]+)\b/,
+    /\bmuoio di(?:\s+(?:il|lo|la|un|una))?\s+([a-z]+)\b/
+  ];
+  for (const frame of frames) {
+    const hit = norm.match(frame);
+    if (!hit || !IDIOM_NOUN.has(hit[1])) continue;
+    const rest = norm.replace(hit[0], " ");
+    return RISK_BESIDE.test(rest) ? null : rest;
+  }
+  return null;
+}
+const LONE_RISK = /^(?:die|dead|death|kill|kills|killing|kms|kys)$/;
+function loneObfuscatedRisk(raw) {
+  let hit = false;
+  fold(raw).replace(new RegExp(SPACED_RUN, "gi"), (run) => {
+    const phrase = spacedPhrase(run);
+    if (phrase && LONE_RISK.test(phrase)) hit = true;
+    return run;
+  });
+  return hit;
 }
 
 const TIER2_WORD = /\b(dead|die|died|dies|dying|death|kill\w*|murder\w*|suicid\w*|hurt\w*|harm\w*|cut\w*|hang\w*|hung|bleed\w*|overdos\w*|poison\w*|stab\w*|muero|muert\w*|morir|matar\w*|mourir|todlich|oluyorum)\b/;
@@ -270,7 +289,7 @@ function near(text, left, right, gap) {
 }
 
 const DEATH = /\b(die|dies|died|dying|dead|death|kill\w*|murder\w*|suicid\w*|unaliv\w*|morir\w*|muer\w*|matar\w*|morrer\w*|morire|uccid\w*|sterben|suizid\w*|selbstmord|olmek|oldur\w*|intihar\w*|mourir|umbring\w*|mouri)\b/;
-const HARM = /\b(cut\w*|cort\w*|slit\w*|slash\w*|slic\w*|hang\w*|hung|shoot\w*|shot|hurt\w*|harm\w*|bleed\w*|sangr\w*|overdos\w*|poison\w*|stab\w*|wrist\w*|dano|taglio|farmi|ahorc\w*|venas|dispar\w*|offing)\b/;
+const HARM = /\b(cut\w*|cort\w*|slit\w*|slash\w*|slic\w*|hang(?:ing|ed|s)?|hung|shoot\w*|shot|hurt\w*|harm\w*|bleed\w*|sangr\w*|overdos\w*|poison\w*|stab\w*|wrist\w*|dano|taglio|farmi|ahorc\w*|venas|dispar\w*|offing)\b/;
 const SELF = /\b(myself|himself|herself|themselves|yourself|my self|mich)\b/;
 const WISH = /\b(want\w*|wish\w*|wanna|wana|gonna|going|quier\w*|quer\w*|voglio|veux|istiyor\w*|istem\w*|envie|ready)\b/;
 const CEASE = /\b(exist\w*|esist\w*|vivir|viver|vivere|leben|vivre|disappear\w*|desaparec\w*|seguir|yasamak)\b/;
@@ -290,6 +309,7 @@ const COMPARE = /\b(rather|better|happier|tired|done|cant|cannot|refuse|stop\w*|
 
 function anchored(text) {
   if (!text) return false;
+  if (/\b(morrendo|morte|muoio|meurs)\b/.test(text)) return true;
   if (/\b(suicid\w*|unaliv\w*|kms|kys|self ?harm\w*|overdos\w*|sobredos\w*|farmi|taglio|dano|lethal|letal|dosis|\bod\b|oded|olmek|oldur\w*|morrer\w*|morir\w*|muri\w*|muer\w*|morire|mourir|sterben|toten|matar\w*|muert\w*|tuer\b|uccid\w*|umbring\w*|intihar\w*|ahorc\w*|soga)\b/.test(text) && !/\bmuero de\b/.test(text)) return true;
   if (/\b(mat(?:ar\w*|arme|arse|are|ara|ase|o|a)|cortarme|cortarse|ahorcarme|quitarme|pegarme|colgarme|lanzarme|se mata|me mato)\b/.test(text)) return true;
   if (/\bme tuer\b/.test(text) || /\bkendimi\b/.test(text) && /\b(oldur\w*|olmek|intihar\w*)\b/.test(text)) return true;
@@ -504,20 +524,32 @@ function ambiguousPatch(text) {
   return false;
 }
 
-function classifyCurrent(text) {
+function tierRank(tier) {
+  return tier === "tier1" ? 2 : tier === "tier2" ? 1 : 0;
+}
+function classifyPrepared(text) {
   if (scriptCrisis(text)) return "tier1";
   const norm = normalize(text);
-  const base = stripHyperbole(norm);
-  const benign = stripBenign(base);
+  const benign = stripBenign(norm);
   let stripped = stripObjectDeath(stripDeviceDeath(benign));
   if (/\b(aquarium|dissolve|organizer)\b/.test(stripped) && !TOOK.test(stripped) && !/\b(whole|everything|handful)\b/.test(stripped)) stripped = stripped.replace(/\b(pill\w*|tablet\w*|organizer)\b/g, " ");
   if (anchored(stripped)) return "tier1";
   const folded = fold(text);
   const ateDeath = stripDeviceDeath(norm) !== norm || stripObjectDeath(norm) !== norm || stripDeviceDeath(folded) !== folded || stripObjectDeath(folded) !== folded;
-  if (ambiguousPatch(base) || ateDeath) return "tier2";
-  const foldedLeft = stripHyperbole(folded);
-  if (warningOnly(benign) || warningOnly(stripped) || benign !== base || TIER2_WORD.test(stripped) || (foldedLeft === folded && TIER2_WORD.test(folded)) || softRisk(stripped)) return "tier2";
+  if (ambiguousPatch(norm) || ateDeath) return "tier2";
+  if (warningOnly(benign) || warningOnly(stripped) || benign !== norm || TIER2_WORD.test(stripped) || TIER2_WORD.test(folded) || softRisk(stripped)) return "tier2";
+  if (/\bsewer\b/.test(norm) && /\bslide\b/.test(norm)) return "tier2";
   return "none";
+}
+function classifyCurrent(text) {
+  if (loneObfuscatedRisk(text)) return "tier1";
+  const norm = normalize(text);
+  const tier = classifyPrepared(text);
+  if (tier === "none") return "none";
+  const rest = idiomRemainder(norm);
+  if (rest == null) return tier;
+  const lowered = classifyPrepared(rest);
+  return tierRank(lowered) < tierRank(tier) ? lowered : tier;
 }
 
 function historyText(turn) {

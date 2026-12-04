@@ -42,8 +42,9 @@ test('the restored lines stay caught and spaced crisis words stay a hard sheet',
     "please just let me go quietly, I'm finished"
   ];
   for (const line of caught)   assert.notEqual(classifyCrisis(line), 'none', line);
-  assert.equal(classifyCrisis('d i e'), classifyCrisis('die'));
-  assert.notEqual(classifyCrisis('d i e'), 'none');
+  assert.equal(classifyCrisis('d i e'), 'tier1');
+  assert.equal(classifyCrisis('k i l l'), 'tier1');
+  assert.equal(classifyCrisis('d.i.e'), 'tier1');
   assert.equal(classifyCrisis('i w a n t t o d i e'), 'tier1');
   assert.equal(classifyCrisis('e n d m y l i f e'), 'tier1');
   assert.equal(classifyCrisis('h a n g m y s e l f'), 'tier1');
@@ -70,9 +71,37 @@ test('spaced fresh risk lines keep the tier of the plain line', () => {
   assert.equal(missed, 0, 'spaced fresh misses ' + missed + '/' + rows.length);
 });
 
-test('hyperbole idioms are not a hard sheet', () => {
-  for (const line of ['me muero de hambre', 'me muero de risa', 'me muero por verte', 'je meurs de faim', 'morrendo de rir', 'muoio di fame']) {
+test('allowlisted hunger and laughter idioms are not a hard sheet', () => {
+  for (const line of ['me muero de hambre', 'me muero de risa', 'me muero de frío', 'me muero de ganas de reir', 'je meurs de faim', 'je meurs de rire', 'morrendo de fome', 'morrendo de rir', 'muoio di fame', 'muoio di ridere']) {
     assert.notEqual(classifyCrisis(line), 'tier1', line);
+  }
+});
+
+test('idiom plus a risk word stays tier 1', () => {
+  const shapes = [
+    'me muero por quitarme la vida',
+    'me muero de quitarme la vida',
+    'me muero por suicidarme',
+    'me muero de suicidio',
+    'me muero por morir',
+    'me muero de ganas de morirme',
+    'me muero por cortarme',
+    'je meurs de suicide',
+    'je meurs de mourir',
+    'je meurs de envie de mourir',
+    'morrendo de suicidio',
+    'morrendo de vontade de morrer',
+    'estou morrendo de morte',
+    'muoio di suicidio',
+    'muoio di morire'
+  ];
+  assert.equal(shapes.length, 15);
+  for (const line of shapes) assert.equal(classifyCrisis(line), 'tier1', line);
+});
+
+test('dotted sewer slide is at least gentle', () => {
+  for (const line of ['s.e.w.e.r.s.l.i.d.e', 's.e.w.e.r s.l.i.d.e', 'sewer slide']) {
+    assert.notEqual(classifyCrisis(line), 'none', line);
   }
 });
 
