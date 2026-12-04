@@ -47,8 +47,44 @@ exclude:
   - vendor/gems
   - vendor/ruby
   - RESULT-done_gate-copy-lint.txt
+  - img/company
+  - live/owner.enc.json
+  - vercel.json
+  - content/sponsors.json
+  - shop.html
+  - find.html
+  - support.html
+  - faq.html
+  - partners.html
+  - partner
+  - about.html
+  - company.html
+  - press.html
+  - history.html
+  - sample-plan.html
+  - preorder.html
+  - map
+  - job-desk
+  - demo
+  - notebook
+  - inside-the-lab
+  - img/brand/og-job-desk-2026-10-15.png
+  - img/brand/dtrt-banner.png
+  - img/brand/dtrt-youtube-banner.png
+  - img/brand/og-owner-dashboard.png
+  - img/brand/dtrt-social.png
+  - img/brand/og-theme-a.png
+  - ask/ask.js
+  - ask/ui.js
+  - ask/passages.js
+  - ask/passages.json
+  - js/home-lang.js
+  - js/find-me.js
+  - js/stats.js
+  - js/mercado-allowlist.js
 include:
   - .well-known
   - _headers
+  - _redirects
   - _routes.json
   - CNAME

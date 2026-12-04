@@ -9,6 +9,9 @@
 // 404 via missing static path + 404.html (and the worker rule if Functions run).
 // Bindings (KV BIDS, env vars) live in the Pages project settings, so there must be
 // no wrangler.toml / wrangler.json here: one would replace those bindings.
+// Preview noindex: _headers cannot vary by host, so production must not ship
+// X-Robots-Tag noindex. Set DTRT_PREVIEW=1 (golive preview deploy script) to
+// append noindex to the staged _headers only.
 const fs = require('fs');
 const path = require('path');
 
@@ -134,6 +137,9 @@ function bundle(site, root = ROOT) {
     fs.copyFileSync(path.join(cf, '__gate', f), path.join(site, '__gate', f));
   }
   fs.copyFileSync(path.join(root, ROUTES_NAME), path.join(site, ROUTES_NAME));
+  if (process.env.DTRT_PREVIEW === '1') {
+    require('./bake-static.cjs').injectPreviewNoindex(site);
+  }
   return [];
 }
 

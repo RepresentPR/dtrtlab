@@ -5,7 +5,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
-const SNIP = '<script data-goatcounter="https://dtrtlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
+const SNIP = '<script data-goatcounter="https://dtrtlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>';
 function walk(d) {
   return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => {
     if (e.name.startsWith('.') || e.name === 'node_modules') return [];

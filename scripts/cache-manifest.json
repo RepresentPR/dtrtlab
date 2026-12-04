@@ -7,7 +7,7 @@
     "hash": "1f475eb201e0c66ef2553f259744f0d13b85f77a966b1cd40302a42af58584e4",
     "key": [
       "20261203es6",
-      "20261204csp1"
+      "20261204bake1"
     ]
   },
   "css/about.css": {
@@ -15,8 +15,8 @@
     "key": "20261011-hub2"
   },
   "css/adapt.css": {
-    "hash": "b9eeb15e605fbcf2766396adf63af0b136d16dc27d9bbc38934e4bac3c54a9c5",
-    "key": "20261204csp2"
+    "hash": "4c80eb6c703243a023f38425c9e147e2a4d101bec21f3a392de9d02f970bb557",
+    "key": "20261204bake1"
   },
   "css/afterlight.css": {
     "hash": "07c1af73ddb1bafcc591a20ac916fb36e9f82e0a4893a36b986c224c82c66362",
@@ -25,7 +25,6 @@
   "css/company-theme.css": {
     "hash": "e53af3427006a14cc2ecbf5becdcbcd1fdbe5dac2b45bd8e0d7daff97d6813fa",
     "key": [
-      "20261013-vision1",
       "20261015-theme-a",
       "phase2"
     ]
@@ -70,8 +69,8 @@
     "key": "20261127h8"
   },
   "css/growth-home.css": {
-    "hash": "1d0806276cef20a7c6225c7de0918a346a279ae3ed86b2bfe17d7b115f1aa3db",
-    "key": "20261203es9"
+    "hash": "949545d462886b77121d2c6df753db6f9475a5f5765101bde81a5494a348ca9c",
+    "key": "20261204bake1"
   },
   "css/hub.css": {
     "hash": "4e1cdd891ade74b5f7053bac9215db6632ef1c2faff4d294e851f9d129d36c4d",
@@ -233,8 +232,8 @@
     "key": "20261127h8"
   },
   "js/nav.js": {
-    "hash": "f17b5b9f0fea9d8331a8f7dbe63da6b8e959e3705e4f477b16d730f3070cedb7",
-    "key": "20261204csp2"
+    "hash": "a1c098da33c065fb5d34ce51797e58798a5fd7b9d9ca965a0a1f9a23824a3822",
+    "key": "20261204bake3"
   },
   "js/product.js": {
     "hash": "a2c1d55855cb8187f72d894e2bc00288293b8765c5e5a411ebe301c2ba0bbd21",
@@ -245,8 +244,8 @@
     "key": "20261115-rel1"
   },
   "js/scene-nav.js": {
-    "hash": "18cd7766763d257e6f67657d56ba4f9e52a3526382d156d7ab87cf923b91f6f3",
-    "key": "20261204csp2"
+    "hash": "1e2671d4ecf3cbe03e55a56d35b43892351a434e9db82c84e9b4d65e531cd00f",
+    "key": "20261204bake3"
   },
   "js/visit.js": {
     "hash": "10571d49090f6b21e443c0a1f1d728e8424392ea40b12baf3b9f23d48b59b94f",
@@ -285,8 +284,8 @@
     "key": "20261203es10"
   },
   "sw.js": {
-    "hash": "70488c0536a12b4ec680265634c86ae281d40ce7412148bceb52377b3833eaba",
-    "key": "20261204csp2"
+    "hash": "8a7b5b38546e63c179086a8e27760f829a4326e2ac30349b4a990fd5603ebc87",
+    "key": "20261204bake3"
   },
   "watch/watch.css": {
     "hash": "0b8026e65ae3b40c91b7dfdf31a94e579c60b0222bd1d5ce8999b2ffc29870f1",

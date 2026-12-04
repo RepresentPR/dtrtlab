@@ -55,10 +55,10 @@ audio { width: 100%; max-width: 100%; }
   }
   nav.links {
     display: none !important;
-    position: absolute;
+    position: fixed;
     left: 0;
     right: 0;
-    top: 100%;
+    top: var(--dtrt-nav-h, 56px);
     background: #0d0e0b;
     flex-direction: column;
     align-items: stretch;
@@ -66,9 +66,10 @@ audio { width: 100%; max-width: 100%; }
     gap: 0;
     border-bottom: 1px solid var(--line);
     justify-self: stretch;
-    max-height: calc(100dvh - 100%);
+    max-height: calc(100dvh - var(--dtrt-nav-h, 56px));
     overflow: auto;
     -webkit-overflow-scrolling: touch;
+    z-index: 41;
   }
   nav.links a {
     min-height: 48px;
@@ -142,10 +143,16 @@ audio { width: 100%; max-width: 100%; }
   .isa-sky { animation: none; }
 }
 
-/* Open mobile menu must sit above page content and below-header brand row. */
+/* Open mobile menu must sit above page content and below-header brand row.
+   clips/radio use #site-nav.top (sticky, site.css z-index 2) without lab.css. */
 header.nav,
-#site-nav { z-index: 40; }
-@media (max-width: 900px) {
+#site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+body.nav-open { overflow: hidden; }
+@media (max-width: 1100px) {
   header.nav nav.links,
   #site-nav nav.links { z-index: 41; }
 }

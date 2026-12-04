@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_V = "20261204csp1";
+  var ASSET_V = "20261204bake1";
   var here = (location.pathname || "").toLowerCase();
   var parts = here.replace(/\\/g, "/").split("/").filter(Boolean);
   if (parts.length && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) parts.pop();
@@ -24,7 +24,42 @@
     return '<a href="' + addLang(root + href, lang === "es" ? "es" : "") + '"' + cur + ">" + label + "</a>";
   }
 
-  var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
+  function isEsDirPath(p) {
+    p = String(p || "").toLowerCase();
+    return p === "/es" || p === "/es/" || p.indexOf("/es/") === 0;
+  }
+  function enPath(p) {
+    p = String(p || "/").split("?")[0].split("#")[0];
+    if (p === "/es" || p === "/es/") return "/";
+    if (p.toLowerCase().indexOf("/es/") === 0) {
+      p = p.slice(3);
+      if (p.charAt(0) !== "/") p = "/" + p;
+    }
+    return p || "/";
+  }
+  function esPath(p) {
+    p = enPath(p);
+    if (p === "/" || p === "/index.html") return "/es/";
+    return "/es" + (p.charAt(0) === "/" ? p : "/" + p);
+  }
+  function resolvePath(href) {
+    var raw = String(href || "");
+    var hash = "";
+    var hashAt = raw.indexOf("#");
+    if (hashAt !== -1) {
+      hash = raw.slice(hashAt);
+      raw = raw.slice(0, hashAt);
+    }
+    var qAt = raw.indexOf("?");
+    if (qAt !== -1) raw = raw.slice(0, qAt);
+    if (/^https?:\/\//i.test(raw)) {
+      try { raw = new URL(raw).pathname; } catch (e) {}
+    } else if (raw && raw.charAt(0) !== "/") {
+      try { raw = new URL(raw, "https://dtrtlab.com" + (location.pathname || "/")).pathname; } catch (e) {}
+    }
+    return { path: raw || "/", hash: hash };
+  }
+  var lang = isEsDirPath(here) || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
   document.documentElement.lang = lang;
   if (lang === "es" && document.body && document.body.getAttribute("lang") === "en") {
     document.body.removeAttribute("lang");
@@ -33,23 +68,21 @@
     ? { primary: "Principal", free: "Abrir la tienda", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
     : { primary: "Primary", free: "Open the shop", company: "Company", contact: "Contact", shop: "Shop", hobby: "Lab / Hobby", press: "Press", brand: "Brand", privacy: "Privacy", terms: "Terms", cookies: "Cookies", refunds: "Refunds", home: "Home", menu: "Menu", close: "Close", credit: "Ian | DTRT Lab · works remotely" };
   function addLang(href, code) {
-    if (!code || !href) return href;
+    if (!href) return href;
     if (href.charAt(0) === "#") return href;
     if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:)?\/\/([^/]*\.)?dtrtlab\.com([/:?]|$)/i.test(href)) return href;
-    var hash = "";
-    var hashAt = href.indexOf("#");
-    if (hashAt !== -1) {
-      hash = href.slice(hashAt);
-      href = href.slice(0, hashAt);
-    }
-    if (/(?:\?|&)lang=/.test(href)) return href + hash;
-    href += (href.indexOf("?") === -1 ? "?" : "&") + "lang=" + encodeURIComponent(code);
-    return href + hash;
+    var parts = resolvePath(href);
+    if (isAssetHref(parts.path) || isAssetHref(href)) return parts.path + parts.hash;
+    if (code === "es") return esPath(parts.path) + parts.hash;
+    var path = enPath(parts.path);
+    if (path === "/index.html") path = "/";
+    return path + parts.hash;
   }
   function langHref(code) {
-    var q = new URLSearchParams(location.search);
-    q.set("lang", code);
-    return location.pathname + "?" + q.toString() + (location.hash || "");
+    var p = enPath(location.pathname || "/");
+    if (code === "es") return esPath(p) + (location.hash || "");
+    if (p === "/index.html") p = "/";
+    return p + (location.hash || "");
   }
 
   var html =
@@ -86,7 +119,7 @@
     if (!document.querySelector('link[href*="css/adapt.css"]')) {
       var adapt = document.createElement("link");
       adapt.rel = "stylesheet";
-      adapt.href = root + "css/adapt.css?v=20261204csp2";
+      adapt.href = root + "css/adapt.css?v=20261204bake1";
       document.head.appendChild(adapt);
     }
     var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
@@ -299,7 +332,9 @@
 
   function isAssetHref(href) {
     var path = String(href || "").split("#")[0].split("?")[0];
-    return /\.(css|js|png|svg|ico|webmanifest|woff2|jpe?g|gif|webp|mp4|epub|pdf)$/i.test(path);
+    if (path.toLowerCase().indexOf("/es/") === 0) path = path.slice(3);
+    if (/^\/(css|js|img|fonts|content|media|assets)\//i.test(path)) return true;
+    return /\.(css|js|mjs|png|svg|ico|webmanifest|woff2|jpe?g|gif|webp|avif|mp4|epub|pdf|json|txt|xml|csv|woff|ttf|map)$/i.test(path);
   }
   function decorateEsLinks(rootEl) {
     if (lang !== "es") return;
@@ -454,13 +489,14 @@
     if (!host || !btn) return;
     host.classList.toggle("open", open);
     document.body.classList.toggle("nav-open", open);
+    document.documentElement.style.setProperty("--dtrt-nav-h", host.getBoundingClientRect().height + "px");
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     btn.textContent = open ? ui.close : ui.menu;
     if (open) {
       var first = host.querySelector("nav.links a");
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
     } else if (restoreFocus !== false) {
-      btn.focus();
+      btn.focus({ preventScroll: true });
     }
   }
   if (btn && host) {
@@ -547,7 +583,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261204csp2").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261204bake3").catch(function () {});
     });
   }
 })();

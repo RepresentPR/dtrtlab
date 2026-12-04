@@ -24,31 +24,63 @@
     return '<a href="' + esHref(root + href) + '"' + cur + ">" + label + "</a>";
   }
 
-  var sceneLang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
+  function isEsDirPath(p) {
+    p = String(p || "").toLowerCase();
+    return p === "/es" || p === "/es/" || p.indexOf("/es/") === 0;
+  }
+  function enPath(p) {
+    p = String(p || "/").split("?")[0].split("#")[0];
+    if (p === "/es" || p === "/es/") return "/";
+    if (p.toLowerCase().indexOf("/es/") === 0) {
+      p = p.slice(3);
+      if (p.charAt(0) !== "/") p = "/" + p;
+    }
+    return p || "/";
+  }
+  function esPath(p) {
+    p = enPath(p);
+    if (p === "/" || p === "/index.html") return "/es/";
+    return "/es" + (p.charAt(0) === "/" ? p : "/" + p);
+  }
+  function resolvePath(href) {
+    var raw = String(href || "");
+    var hash = "";
+    var hashAt = raw.indexOf("#");
+    if (hashAt !== -1) {
+      hash = raw.slice(hashAt);
+      raw = raw.slice(0, hashAt);
+    }
+    var qAt = raw.indexOf("?");
+    if (qAt !== -1) raw = raw.slice(0, qAt);
+    if (/^https?:\/\//i.test(raw)) {
+      try { raw = new URL(raw).pathname; } catch (e) {}
+    } else if (raw && raw.charAt(0) !== "/") {
+      try { raw = new URL(raw, "https://dtrtlab.com" + (location.pathname || "/")).pathname; } catch (e) {}
+    }
+    return { path: raw || "/", hash: hash };
+  }
+  var sceneLang = isEsDirPath(here) || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
   if (sceneLang === "es") document.documentElement.lang = "es";
   var L = sceneLang === "es"
     ? { shop: "Tienda", contact: "Contacto", hobby: "Lab / Pasatiempo", menu: "Menú", primary: "Principal", home: "Inicio", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", credit: "DTRT Lab · Haz lo correcto." }
     : { shop: "Shop", contact: "Contact", hobby: "Lab / Hobby", menu: "Menu", primary: "Primary", home: "Home", privacy: "Privacy", terms: "Terms", cookies: "Cookies", credit: "DTRT Lab · Do the right thing." };
   function withLang(code) {
-    var u = new URL(location.href);
-    if (code === "es") u.searchParams.set("lang", "es");
-    else u.searchParams.delete("lang");
-    return u.pathname + u.search + u.hash;
+    var p = enPath(location.pathname || "/");
+    if (code === "es") return esPath(p) + (location.hash || "");
+    if (p === "/index.html") p = "/";
+    return p + (location.hash || "");
   }
 
   function addLang(href, code) {
-    if (!code || !href) return href;
+    if (!href) return href;
     if (href.charAt(0) === "#") return href;
     if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:)?\/\/([^/]*\.)?dtrtlab\.com([/:?]|$)/i.test(href)) return href;
-    var hash = "";
-    var hashAt = href.indexOf("#");
-    if (hashAt !== -1) {
-      hash = href.slice(hashAt);
-      href = href.slice(0, hashAt);
-    }
-    if (/(?:\?|&)lang=/.test(href)) return href + hash;
-    href += (href.indexOf("?") === -1 ? "?" : "&") + "lang=" + encodeURIComponent(code);
-    return href + hash;
+    var parts = resolvePath(href);
+    if (isAssetHref(parts.path) || isAssetHref(href)) return parts.path + parts.hash;
+    if (code === "es") return esPath(parts.path) + parts.hash;
+    var path = enPath(parts.path);
+    if (path === "/index.html") path = "/";
+    return path + parts.hash;
   }
   function esHref(href) {
     return addLang(href, sceneLang === "es" ? "es" : "");
@@ -86,7 +118,7 @@
   if (!document.querySelector('link[href*="css/adapt.css"]')) {
     var adapt = document.createElement("link");
     adapt.rel = "stylesheet";
-    adapt.href = root + "css/adapt.css?v=20261204csp2";
+    adapt.href = root + "css/adapt.css?v=20261204bake1";
     document.head.appendChild(adapt);
   }
 
@@ -207,7 +239,9 @@
 
   function isAssetHref(href) {
     var path = String(href || "").split("#")[0].split("?")[0];
-    return /\.(css|js|png|svg|ico|webmanifest|woff2|jpe?g|gif|webp|mp4|epub|pdf)$/i.test(path);
+    if (path.toLowerCase().indexOf("/es/") === 0) path = path.slice(3);
+    if (/^\/(css|js|img|fonts|content|media|assets)\//i.test(path)) return true;
+    return /\.(css|js|mjs|png|svg|ico|webmanifest|woff2|jpe?g|gif|webp|avif|mp4|epub|pdf|json|txt|xml|csv|woff|ttf|map)$/i.test(path);
   }
   function decorateEsLinks(rootEl) {
     if (sceneLang !== "es") return;
@@ -340,13 +374,14 @@
     if (!host || !btn) return;
     host.classList.toggle("open", open);
     document.body.classList.toggle("nav-open", open);
+    document.documentElement.style.setProperty("--dtrt-nav-h", host.getBoundingClientRect().height + "px");
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     btn.textContent = open ? "Close" : "Menu";
     if (open) {
       var first = host.querySelector("nav.links a");
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
     } else if (restoreFocus !== false) {
-      btn.focus();
+      btn.focus({ preventScroll: true });
     }
   }
   if (btn && host) {
