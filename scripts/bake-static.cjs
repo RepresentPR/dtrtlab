@@ -45,6 +45,7 @@ const LIVE_PUBLIC_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DTRT Lab</title>
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dtrtlab.goatcounter.com https://gc.zgo.at; font-src 'self'; form-action 'self'">
   <meta name="description" content="Public Lab results live at /lab.html.">
   <link rel="canonical" href="https://dtrtlab.com/lab.html">
   ${ICON_LINKS}
@@ -507,18 +508,129 @@ function readWorkerCsp(root) {
 }
 
 function quoteHash(h) {
-  h = String(h).trim();
+  h = String(h).trim().replace(/^['"]+|['"]+$/g, '');
   if (!h) return h;
-  if (h.charAt(0) !== "'") h = "'" + h + "'";
-  return h;
+  if (h.indexOf('sha256-') !== 0 && h.indexOf('sha384-') !== 0 && h.indexOf('sha512-') !== 0) {
+    if (h.charAt(0) !== "'") h = "'" + h + "'";
+    return h;
+  }
+  return "'" + h + "'";
+}
+
+const SHA256_RE = /sha256-[A-Za-z0-9+/]{43}=/g;
+const QUOTED_KEYWORD_RE = /'(?:self|none|unsafe-inline|unsafe-eval|wasm-unsafe-eval|strict-dynamic|report-sample|unsafe-hashes)'/g;
+const HOST_OR_SCHEME_RE = /https?:\/\/[^\s'"]+|[a-z][a-z0-9+.-]*:/gi;
+const VALID_QUOTED_SOURCE = /^(?:self|none|unsafe-inline|unsafe-eval|wasm-unsafe-eval|strict-dynamic|report-sample|unsafe-hashes|sha256-[A-Za-z0-9+/]{43}=|sha384-[A-Za-z0-9+/]{63}=|sha512-[A-Za-z0-9+/]{86}==|nonce-[A-Za-z0-9+/=_-]+)$/;
+const VALID_UNQUOTED_SOURCE = /^(?:https?:\/\/[^\s']+|[a-z][a-z0-9+.-]*:|\*\.[A-Za-z0-9.-]+(?::\d+)?(?:\/\S*)?)$/i;
+
+function tokenizeCspSources(value) {
+  const tokens = [];
+  const errors = [];
+  const s = String(value || '');
+  let i = 0;
+  while (i < s.length) {
+    while (i < s.length && /\s/.test(s.charAt(i))) i++;
+    if (i >= s.length) break;
+    const ch = s.charAt(i);
+    if (ch === "'" || ch === '"') {
+      const j = s.indexOf(ch, i + 1);
+      if (j === -1) {
+        errors.push('unbalanced quote starting at: ' + s.slice(i, i + 48));
+        tokens.push(s.slice(i));
+        break;
+      }
+      tokens.push(s.slice(i, j + 1));
+      i = j + 1;
+    } else {
+      let j = i;
+      while (j < s.length && !/\s/.test(s.charAt(j))) j++;
+      tokens.push(s.slice(i, j));
+      i = j;
+    }
+  }
+  return { tokens, errors };
+}
+
+function isValidCspSource(token) {
+  token = String(token || '').trim();
+  if (!token) return false;
+  if ((token.charAt(0) === "'" && token.charAt(token.length - 1) === "'") ||
+      (token.charAt(0) === '"' && token.charAt(token.length - 1) === '"')) {
+    return VALID_QUOTED_SOURCE.test(token.slice(1, -1));
+  }
+  return VALID_UNQUOTED_SOURCE.test(token);
+}
+
+function auditCsp(csp, label) {
+  const errors = [];
+  const name = label ? String(label) + ': ' : '';
+  const raw = String(csp || '');
+  const quotes = raw.split("'").length - 1;
+  if (quotes % 2 !== 0) errors.push(name + 'unbalanced single quotes');
+  const dquotes = raw.split('"').length - 1;
+  if (dquotes % 2 !== 0) errors.push(name + 'unbalanced double quotes');
+  const parts = String(csp || '').split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const sp = trimmed.indexOf(' ');
+    const value = sp === -1 ? '' : trimmed.slice(sp + 1);
+    if (!value) continue;
+    const tok = tokenizeCspSources(value);
+    for (const e of tok.errors) errors.push(name + e);
+    for (const token of tok.tokens) {
+      if (!isValidCspSource(token)) errors.push(name + 'invalid source ' + JSON.stringify(token));
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+function rebuildScriptSrc(value, extraHashes) {
+  const seen = new Set();
+  const tokens = [];
+  function add(tok) {
+    tok = String(tok || '').trim();
+    if (!tok || seen.has(tok)) return;
+    seen.add(tok);
+    tokens.push(tok);
+  }
+  add("'self'");
+  const keywords = String(value || '').match(QUOTED_KEYWORD_RE) || [];
+  for (const k of keywords) add(k);
+  const hosts = String(value || '').match(/https?:\/\/[^\s'"]+/gi) || [];
+  for (const h of hosts) add(h);
+  const hashes = String(value || '').match(SHA256_RE) || [];
+  for (const h of hashes) add("'" + h + "'");
+  for (const h of extraHashes || []) add(quoteHash(h));
+  return tokens.join(' ');
+}
+
+function normalizeCsp(csp, extraHashes) {
+  let raw = String(csp || '').trim();
+  if (!/\bscript-src\b/i.test(raw)) raw += "; script-src 'self'";
+  const directives = [];
+  const re = /(^|;)\s*([A-Za-z0-9-]+)\s+/g;
+  const starts = [];
+  let m;
+  while ((m = re.exec(raw))) starts.push({ name: m[2], start: m.index + m[1].length, nameAt: m.index + m[1].length });
+  if (!starts.length) return 'script-src ' + rebuildScriptSrc('', extraHashes);
+  for (let i = 0; i < starts.length; i++) {
+    const from = starts[i].start;
+    const to = i + 1 < starts.length ? starts[i + 1].start : raw.length;
+    let chunk = raw.slice(from, to).replace(/;+\s*$/, '').trim();
+    const name = starts[i].name;
+    const value = chunk.slice(name.length).trim();
+    if (/^script-src$/i.test(name)) directives.push('script-src ' + rebuildScriptSrc(value, extraHashes));
+    else directives.push(name + (value ? ' ' + value : ''));
+  }
+  if (!directives.some((d) => /^script-src\b/i.test(d))) {
+    directives.push('script-src ' + rebuildScriptSrc('', extraHashes));
+  }
+  return directives.join('; ');
 }
 
 function mergeCsp(base, hashes) {
-  let csp = String(base);
-  const missing = hashes.map(quoteHash).filter((h) => csp.indexOf(h) === -1);
-  if (!missing.length) return csp;
-  if (!/\bscript-src\b/i.test(csp)) csp += "; script-src 'self'";
-  return csp.replace(/script-src\s+([^;]*)/i, (m, rest) => 'script-src ' + rest + ' ' + missing.join(' '));
+  return normalizeCsp(base, hashes);
 }
 
 function writeHeaders(dest, csp, preview) {
@@ -676,6 +788,13 @@ module.exports = {
   withCrisisBody,
   collectInlineHashes,
   sha256,
+  quoteHash,
+  tokenizeCspSources,
+  isValidCspSource,
+  auditCsp,
+  normalizeCsp,
+  mergeCsp,
+  readWorkerCsp,
   esPathOf,
   enPathOf,
   ROOT

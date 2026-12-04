@@ -46,24 +46,72 @@ function resolve(urlPath, root = ROOT) {
   return null;
 }
 
+
+function loadHeaderRules(root) {
+  const file = path.join(root, '_headers');
+  const rules = [];
+  if (!fs.existsSync(file)) return rules;
+  let pattern = null;
+  let headers = {};
+  const flush = () => { if (pattern) rules.push({ pattern, headers }); };
+  for (const line of fs.readFileSync(file, 'utf8').split(/\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      flush();
+      pattern = line.trim();
+      headers = {};
+      continue;
+    }
+    const m = line.trim().match(/^([A-Za-z0-9-]+):\s*(.*)$/);
+    if (m && pattern) headers[m[1]] = m[2];
+  }
+  flush();
+  return rules;
+}
+
+function matchHeaderPattern(pattern, pathname, filePath) {
+  if (pattern === '/*' || pattern === '*') return true;
+  if (pattern.endsWith('*')) return pathname.startsWith(pattern.slice(0, -1));
+  if (pattern.startsWith('/') && pattern.endsWith('/') && pattern.length > 1) {
+    return pathname === pattern || pathname.startsWith(pattern) || pathname + '/' === pattern;
+  }
+  if (pattern === '/*.html') {
+    return pathname.endsWith('.html') || (filePath && filePath.endsWith('.html'));
+  }
+  return pathname === pattern;
+}
+
+function headersFor(pathname, filePath, rules) {
+  const out = {};
+  for (const rule of rules) {
+    if (matchHeaderPattern(rule.pattern, pathname, filePath)) Object.assign(out, rule.headers);
+  }
+  return out;
+}
+
 function start(root = ROOT) {
   root = path.resolve(root);
   const rules = loadRedirects(root);
+  const headerRules = loadHeaderRules(root);
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const redir = matchRedirect(rules, u.pathname);
-    if (redir) { res.writeHead(redir.status || 302, { location: redir.to }); return res.end(); }
+    if (redir) { res.writeHead(redir.status || 302, { location: redir.to, ...headersFor(u.pathname, null, headerRules) }); return res.end(); }
     let file = resolve(u.pathname, root);
     // "/dir" without slash -> redirect so relative links resolve
     if (file && file.endsWith(path.sep + 'index.html') && !u.pathname.endsWith('/') && !u.pathname.endsWith('.html')) {
-      res.writeHead(301, { location: u.pathname + '/' + u.search }); return res.end();
+      res.writeHead(301, { location: u.pathname + '/' + u.search, ...headersFor(u.pathname, file, headerRules) }); return res.end();
     }
     let status = 200;
     if (!file) { status = 404; file = path.join(root, '404.html'); }
-    res.writeHead(status, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    const hdrs = Object.assign({
+      'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      'cache-control': 'no-store'
+    }, headersFor(u.pathname, file, headerRules));
+    res.writeHead(status, hdrs);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok({ server, origin: `http://127.0.0.1:${server.address().port}`, root })));
 }
-module.exports = { start, resolve, loadRedirects, matchRedirect };
+module.exports = { start, resolve, loadRedirects, matchRedirect, loadHeaderRules, headersFor };

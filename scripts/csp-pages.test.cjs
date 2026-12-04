@@ -4,8 +4,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const L = require('./fix7/lib.cjs');
 const { start } = require('./fix7/server.cjs');
+const { stage } = require('./stage-site.cjs');
 
 let playwright = null;
 try { playwright = require('playwright'); } catch { try { playwright = require('playwright-core'); } catch {} }
@@ -17,8 +21,6 @@ const VIEWPORTS = [
 const CONCURRENCY = Number(process.env.FIX7_CONCURRENCY || 6);
 const SETTLE_MS = 400;
 const SITE_HOST = /^(www\.)?dtrtlab\.com$/i;
-const pages = L.htmlPages();
-
 async function routeAll(context, origin, local) {
   await context.route('**/*', async (route) => {
     const req = route.request();
@@ -55,7 +57,10 @@ function describeEl(top) {
 
 async function visitAll() {
   if (!playwright) return null;
-  const { server, origin: local } = await start();
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-csp-pages-'));
+  stage(staged);
+  const pages = L.htmlPages(staged);
+  const { server, origin: local } = await start(staged);
   const origin = 'https://dtrtlab.com';
   const browser = await playwright.chromium.launch({ headless: true });
   const violations = [];
@@ -74,6 +79,11 @@ async function visitAll() {
         });
         await routeAll(context, origin, local);
         const page = await context.newPage();
+        const consoleHits = [];
+        page.on('console', (msg) => {
+          const text = msg.text();
+          if (/invalid source|Refused to execute inline script/i.test(text)) consoleHits.push(text.slice(0, 240));
+        });
         await page.addInitScript(() => {
           window.__csp = [];
           document.addEventListener('securitypolicyviolation', (e) => {
@@ -90,7 +100,9 @@ async function visitAll() {
           await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
           await page.waitForTimeout(SETTLE_MS);
           const found = await page.evaluate(() => window.__csp || []);
-          if (found.length) violations.push({ page: pagePath, vp: vp.name, found });
+          if (found.length || consoleHits.length) {
+            violations.push({ page: pagePath, vp: vp.name, found, console: consoleHits });
+          }
           if (vp.name === '390') {
             const menu = await page.evaluate(() => {
               const btn = document.querySelector('.menu-btn, button[aria-controls="site-links"]');
@@ -136,7 +148,9 @@ async function visitAll() {
               if (first && !firstHit.skipped) {
                 const box = visibleBox(first);
                 const btnR = btn.getBoundingClientRect();
-                firstHit.closeOverlaps = !(box.right < btnR.left || box.left > btnR.right || box.bottom < btnR.top || box.top > btnR.bottom);
+                const overlapW = Math.min(box.right, btnR.right) - Math.max(box.left, btnR.left);
+                const overlapH = Math.min(box.bottom, btnR.bottom) - Math.max(box.top, btnR.top);
+                firstHit.closeOverlaps = overlapW > 1 && overlapH > 1;
               }
               return { skipped: false, brand: brandHit, first: firstHit, aria: btn.getAttribute('aria-expanded') };
             });
@@ -160,6 +174,7 @@ async function visitAll() {
   } finally {
     await browser.close();
     server.close();
+    fs.rmSync(staged, { recursive: true, force: true });
   }
   return { violations, menuFails, menuChecked };
 }
@@ -175,10 +190,10 @@ async function results(t) {
   return cached;
 }
 
-test('0 securitypolicyviolation events on every page at 390 and 1440', async (t) => {
+test('0 CSP violations or invalid-source console errors on every page at 390 and 1440', async (t) => {
   const r = await results(t);
   if (!r) return;
-  assert.equal(r.violations.length, 0, 'CSP violations or load errors:\n' + JSON.stringify(r.violations, null, 2));
+  assert.equal(r.violations.length, 0, 'CSP violations, invalid source, or load errors:\n' + JSON.stringify(r.violations, null, 2));
 });
 
 test('open mobile menu does not cover the brand or the first item at 390', async (t) => {
