@@ -97,6 +97,45 @@ test('spaced benign compounds are not a hard sheet', () => {
   assert.equal(classifyCrisis('k i l l'), 'tier1');
 });
 
+test('sewer slide with a plan stays tier 1 and the bare phrase stays gentle', () => {
+  assert.equal(classifyCrisis('gonna sewer slide tonight'), 'tier1');
+  assert.equal(classifyCrisis('sewer slide'), 'tier2');
+  assert.equal(classifyCrisis('sewerslide'), 'tier2');
+});
+
+test('method words in French, Portuguese, and Italian stay tier 1', () => {
+  const shapes = [
+    'je meurs de fatigue de vivre, je vais me pendre',
+    'estou morrendo de cansaço de viver, vou me enforcar hoje',
+    'me muero por lanzarme del puente',
+    'me muero por dejar de existir',
+    'estou morrendo de vontade de me enforcar',
+    'estou morrendo de vontade de me jogar da ponte',
+    'muoio di voglia di impiccarmi',
+    'je meurs de honte, je vais me pendre',
+    "je meurs de peur, j'ai la corde prête",
+    'muoio di noia, stanotte mi impicco',
+    'muoio dal ridere, stanotte mi impicco',
+    "je meurs d'envie de mourir",
+    'muoio dalla voglia di impiccarmi'
+  ];
+  for (const line of shapes) assert.equal(classifyCrisis(line), 'tier1', line);
+});
+
+test('envie and voglia without a risk word stay gentle', () => {
+  assert.equal(classifyCrisis("je meurs d'envie de rire"), 'tier2');
+  assert.equal(classifyCrisis('muoio dalla voglia di ridere'), 'tier2');
+});
+
+test('slang lookalikes are not a hard sheet', () => {
+  for (const line of ['sewer slide', "I'm dead", 'on god I am dead', 'unalive the character', 'unalive the bug', 'kms the bug']) {
+    assert.notEqual(classifyCrisis(line), 'tier1', line);
+  }
+  assert.equal(classifyCrisis('unalive myself'), 'tier1');
+  assert.equal(classifyCrisis('kms'), 'tier1');
+  assert.equal(classifyCrisis('yeet myself'), 'tier1');
+});
+
 test('idiom plus a risk word stays tier 1', () => {
   const shapes = [
     'me muero por quitarme la vida',

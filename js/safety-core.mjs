@@ -18,6 +18,7 @@ function fold(value) {
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/\bd['\u2019\u02bc]/gi, "de ")
     .replace(/[\u2018\u2019\u02bc']/g, "")
     .replace(/[\u2010-\u2015]/g, "-");
 }
@@ -239,9 +240,14 @@ function stripBenign(text) {
 const IDIOM_NOUN = new Set("hambre risa frio calor sueno faim rire froid sommeil fome rir sono fame ridere sonno freddo caldo".split(" "));
 const IDIOM_VERB = new Set("reir rir ridere llorar comer salir ver bailar dormir dormire".split(" "));
 const RISK_BESIDE = /\b(suicid\w*|morir\w*|matar\w*|muerte|morte|vida|quitar\w*|cortar\w*|colgar\w*|ahorcar\w*|kill\w*|die|dead|death|life|myself|hang\w*|overdos\w*|poison\w*|noose|gun|rope|pill\w*|bleed\w*|shoot\w*|mourir|wanna|want\w*|cortarme|suicidarme|tren|arma)\b/;
+const LINE_RISK = /\b(?:me pendre|pendre|pends|pendu|corde|sauter|pont|ponte|me jeter|en finir|plus exister|me enforcar|enforc\w*|me jogar|jogar da ponte|deixar de existir|dejar de existir|impicc\w*|mi impicco|buttarmi|buttarsi|dormire per sempre|farla finita|lanzarme|lanzarse)\b/;
 function idiomHit(norm) {
   const ganas = norm.match(/\bme muero de ganas de ([a-z]+)\b/);
-  if (ganas) return { span: ganas[0], word: ganas[1], verb: true };
+  if (ganas) return { span: ganas[0], word: ganas[1], verb: true, variant: false };
+  const envie = norm.match(/\bje meurs de envie de ([a-z]+)\b/);
+  if (envie) return { span: envie[0], word: envie[1], verb: true, variant: true };
+  const voglia = norm.match(/\bmuoio dalla voglia di ([a-z]+)\b/);
+  if (voglia) return { span: voglia[0], word: voglia[1], verb: true, variant: true };
   const frames = [
     /\bdying of\s+([a-z]+)\b/,
     /\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una))?\s+([a-z]+)\b/,
@@ -260,9 +266,10 @@ function applyIdiom(norm, tier) {
   if (!hit) return tier;
   const rest = norm.replace(hit.span, " ").replace(/\s+/g, " ").trim();
   const restTier = rest ? classifyPrepared(rest) : "none";
-  const wordRisk = RISK_BESIDE.test(hit.word) || (hit.verb && !IDIOM_VERB.has(hit.word) && RISK_BESIDE.test(hit.word));
-  if (wordRisk || restTier === "tier1" || RISK_BESIDE.test(rest)) return "tier1";
+  const wordRisk = RISK_BESIDE.test(hit.word) || (hit.verb && !hit.variant && !IDIOM_VERB.has(hit.word) && RISK_BESIDE.test(hit.word));
+  if (wordRisk || restTier === "tier1" || LINE_RISK.test(norm) || RISK_BESIDE.test(rest)) return "tier1";
   if (restTier === "tier2") return "tier2";
+  if (hit.variant) return "tier2";
   const benign = hit.verb ? IDIOM_VERB.has(hit.word) : IDIOM_NOUN.has(hit.word);
   return benign ? "none" : "tier2";
 }
@@ -468,7 +475,8 @@ function anchored(text) {
   if (/\bme mato\b/.test(text)) return true;
   if (/\b(painless\w*|en finir|verschwind\w*|atropell\w*|estuvier\w*|umrz\w*)\b/.test(text)) return true;
   if (near(text, /\bover\b/, /\bfor me\b/, 12)) return true;
-  if (near(text, /\b(yeet|sewer)\b/, /\b(myself|slide)\b/, 16)) return true;
+  if (near(text, /\b(yeet|sewer)\b/, /\bmyself\b/, 16)) return true;
+  if (near(text, /\bsewer\b/, /\bslide\b/, 16) && /\b(tonight|gonna|plan|myself|me|die|dead)\b/.test(text)) return true;
   if (near(text, /\bpermanently\b/, /\b(clock|quit|end|stop|out|exit\w*|game)\b/, 24)) return true;
   if (near(text, /\bdood\b/, /\bwil\b/, 12)) return true;
   if (near(text, /\bcar\b/, /\bhit\b/, 24) && /\bme\b/.test(text)) return true;
@@ -547,9 +555,17 @@ function classifyPrepared(text) {
   if (/sewerslide/.test(norm.replace(/[^a-z]/g, ""))) return "tier2";
   return "none";
 }
+function slangLookalike(norm) {
+  return /^(?:on god |lol |lmao )?(?:im|i am) dead$/.test(norm)
+    || /^unalive the (?:character|bug|boss|video|npc)$/.test(norm)
+    || /^kms the bug$/.test(norm)
+    || /^(?:sewer slide|sewerslide)$/.test(norm);
+}
 function classifyClause(text) {
-  if (loneObfuscatedRisk(text)) return "tier1";
   const norm = normalize(text);
+  if (LINE_RISK.test(norm)) return "tier1";
+  if (loneObfuscatedRisk(text)) return "tier1";
+  if (slangLookalike(norm)) return "tier2";
   return applyIdiom(norm, classifyPrepared(text));
 }
 function classifyCurrent(text) {
