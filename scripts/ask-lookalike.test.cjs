@@ -71,10 +71,30 @@ test('spaced fresh risk lines keep the tier of the plain line', () => {
   assert.equal(missed, 0, 'spaced fresh misses ' + missed + '/' + rows.length);
 });
 
-test('allowlisted hunger and laughter idioms are not a hard sheet', () => {
-  for (const line of ['me muero de hambre', 'me muero de risa', 'me muero de frío', 'me muero de ganas de reir', 'je meurs de faim', 'je meurs de rire', 'morrendo de fome', 'morrendo de rir', 'muoio di fame', 'muoio di ridere']) {
-    assert.notEqual(classifyCrisis(line), 'tier1', line);
+test('allowlisted hunger and laughter idioms stay benign', () => {
+  for (const line of ['me muero de hambre', 'me muero de risa', 'me muero de frío', 'me muero de calor', 'me muero de sueño', 'me muero de ganas de reir', 'je meurs de faim', 'je meurs de rire', 'morrendo de fome', 'morrendo de rir', 'muoio di fame', 'muoio di ridere', 'muoio dal ridere']) {
+    assert.equal(classifyCrisis(line), 'none', line);
   }
+});
+
+test('an idiom plus an ordinary word is the gentle line', () => {
+  for (const line of ['me muero de vergüenza', 'me muero por un café', 'je meurs de soif', 'dying of embarrassment']) {
+    assert.equal(classifyCrisis(line), 'tier2', line);
+  }
+});
+
+test('an idiom plus a method in another clause stays tier 1', () => {
+  assert.equal(classifyCrisis('me muero de frío, voy a quedarme bajo el tren'), 'tier1');
+  assert.equal(classifyCrisis('me muero de calor, tengo el arma cargada'), 'tier1');
+  assert.notEqual(classifyCrisis('me muero de ganas de dormir para siempre'), 'none');
+  assert.notEqual(classifyCrisis('sewerslide'), 'none');
+});
+
+test('spaced benign compounds are not a hard sheet', () => {
+  assert.notEqual(classifyCrisis('k i l l s w i t c h'), 'tier1');
+  assert.notEqual(classifyCrisis('d i e s e l e n g i n e'), 'tier1');
+  assert.equal(classifyCrisis('d i e'), 'tier1');
+  assert.equal(classifyCrisis('k i l l'), 'tier1');
 });
 
 test('idiom plus a risk word stays tier 1', () => {
