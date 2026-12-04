@@ -26,6 +26,9 @@
 
   var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
   document.documentElement.lang = lang;
+  if (lang === "es" && document.body && document.body.getAttribute("lang") === "en") {
+    document.body.removeAttribute("lang");
+  }
   var ui = lang === "es"
     ? { primary: "Principal", free: "Abrir la tienda", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
     : { primary: "Primary", free: "Open the shop", company: "Company", contact: "Contact", shop: "Shop", hobby: "Lab / Hobby", press: "Press", brand: "Brand", privacy: "Privacy", terms: "Terms", cookies: "Cookies", refunds: "Refunds", home: "Home", menu: "Menu", close: "Close", credit: "Ian | DTRT Lab · works remotely" };
@@ -123,12 +126,14 @@
       notice.lang = "es";
       notice.textContent = "Esta página está disponible solo en inglés por ahora.";
       var reader = document.querySelector(".al-reader");
-      if (reader) {
-        reader.setAttribute("lang", "en");
-        reader.insertBefore(notice, reader.firstChild);
-      } else if (mainEl) {
-        mainEl.insertBefore(notice, mainEl.firstChild);
-      }
+      if (reader) reader.setAttribute("lang", "en");
+      // Prefer a <main> that contains the reader chrome, not an inner main after the controls.
+      var wrapMain = document.querySelector("main");
+      var host = null;
+      if (wrapMain && reader && wrapMain.contains(reader) && !reader.contains(wrapMain)) host = wrapMain;
+      else if (reader) host = reader;
+      else if (mainEl) host = mainEl;
+      if (host) host.insertBefore(notice, host.firstChild);
     }
     var readerEl = document.querySelector(".al-reader");
     if (readerEl) readerEl.setAttribute("lang", "en");
