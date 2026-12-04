@@ -476,7 +476,7 @@
           "platform": "Instagram Reels",
           "value": 18460,
           "posts": 37,
-          "scope": "37 measured public Reel counters; dated full inventory plus focused Anubis, Knife, preview teaser and Door updates (Door corrected to 1544). Each post counted once. This sum is NOT Instagram Professional Insights period views (native Insights Sep 12\u2013Oct 11 showed 20.0K account views across 58 shared pieces of content).",
+          "scope": "37 measured public Reel counters; dated full inventory plus focused Anubis, Knife, preview teaser and Door updates (Door corrected to 1544). Each post counted once. This sum is NOT Instagram Professional Insights period views (native Insights Sep 12–Oct 11 showed 20.0K account views across 58 shared pieces of content).",
           "observedAt": "2026-10-11T19:52:01.262Z",
           "fullInventoryObservedAt": "2026-10-11T19:52:01.262Z",
           "observedThrough": "2026-10-12T03:13:21.457Z",
@@ -752,7 +752,7 @@
         {
           "platform": "Instagram",
           "handle": "@dtrt.xyng",
-          "windowLabel": "Sep 12 \u2013 Oct 11",
+          "windowLabel": "Sep 12 – Oct 11",
           "windowStart": "2026-09-12",
           "windowEnd": "2026-10-11",
           "views": 20000,
@@ -965,37 +965,21 @@
       "reason": "Editorial selection. Four-hour review completed; evidence remains inconclusive. No performance-winner designation."
     },
     {
-      "title": "One bullet left",
-      "url": "https://dtrtlab.com/assets/campaign/01-one-bullet-left.mp4",
-      "platform": "Edited preview",
-      "reviewedAt": "2026-10-11T11:27:13.428658Z",
-      "status": "approved",
-      "reason": "Editorial selection. Four-hour review completed; one TikTok post is insufficient to establish a performance winner."
-    },
-    {
       "title": "Knife round got crowded",
       "url": "https://www.youtube.com/shorts/oUfVtc-hd0k",
       "platform": "Published on four platforms",
       "reviewedAt": "2026-10-11T06:59:38.755Z",
       "status": "approved",
       "reason": "Editorial selection. Native publication verified; four-hour review pending. No performance winner claim."
-    },
-    {
-      "title": "The next corner was not clear",
-      "url": "https://dtrtlab.com/assets/campaign/03-the-next-corner-was-not-clear.mp4",
-      "platform": "Edited preview",
-      "reviewedAt": "2026-10-11T06:59:38.755Z",
-      "status": "approved",
-      "reason": "Edit approved; publication remains a draft. No performance claim."
     }
   ],
   "queue": [],
   "evidenceNotes": [
     "YouTube + TikTok public inventory refreshed Nov 27, 2026. Campaign composite now 13,674 (was 13,666). Lifetime known total now 159,261 (was 159,236). Instagram remains the stale Oct 11, 2026 inventory (18,460). X stays out of the totals. 0XxDrMvsCgE is public again at 28 (it was unavailable on Nov 15).",
     "Signed-in dtrt.xyng Reels grid read on Nov 15, 2026. 36 of 37 inventory Reels were read as whole-number play counts (none abbreviated). DeSg3HmiZT0 was not read in that Nov 15 refresh and stays at its Oct 11, 2026 value of 237, marked stale. Those signed-in counts were not included in the Nov 15 verified campaign composite (13,666) or the Nov 15 verified lifetime total (159,236), which used the stale Oct 11, 2026 Instagram inventory of 18,460. If included as of that Nov 15 read, the signed-in figures would have taken the campaign composite to 14,903 and the lifetime total to 160,964, with an Instagram Reels subtotal of 20,188. Today's verified totals still use that same stale Oct 11 Instagram inventory and still exclude these signed-in figures. Opening deltas unchanged. Instagram Oct 11 business Reels were not measured in the Nov 15 read and still await a first public counter. X still excluded from headline totals.",
-    "YouTube + TikTok public inventory refreshed Nov 15, 2026. On that date the campaign composite was 13,666 (was 10,856) and the lifetime known total was 159,236 (was 155,308). Largest campaign-created moves that day: TikTok Knife 294\u21922,288; YouTube episode 33\u2192167; YouTube Knife 1,474\u21921,640; YouTube Door 1,356\u21921,553; YouTube Anubis 550\u2192649. Instagram campaign and lifetime Reel counters were unchanged (login wall) and remain the stale Oct 11, 2026 inventory. Opening deltas unchanged (YouTube +459, Instagram +141). YouTube 8uQyfvJnofI and PhYr_7bvvhA, and Short wu3M-Te360E, were unlisted as of Nov 15; URL counters included and flagged. X public impression counts fetched for 6 of 7 campaign posts; 2109455613294260309 not found. X still excluded from headline totals. Spot-check on Nov 15, 2026 confirmed YouTube player.viewCount and TikTok playCount for sampled posts, including TikTok Knife 2,288.",
+    "YouTube + TikTok public inventory refreshed Nov 15, 2026. On that date the campaign composite was 13,666 (was 10,856) and the lifetime known total was 159,236 (was 155,308). Largest campaign-created moves that day: TikTok Knife 294→2,288; YouTube episode 33→167; YouTube Knife 1,474→1,640; YouTube Door 1,356→1,553; YouTube Anubis 550→649. Instagram campaign and lifetime Reel counters were unchanged (login wall) and remain the stale Oct 11, 2026 inventory. Opening deltas unchanged (YouTube +459, Instagram +141). YouTube 8uQyfvJnofI and PhYr_7bvvhA, and Short wu3M-Te360E, were unlisted as of Nov 15; URL counters included and flagged. X public impression counts fetched for 6 of 7 campaign posts; 2109455613294260309 not found. X still excluded from headline totals. Spot-check on Nov 15, 2026 confirmed YouTube player.viewCount and TikTok playCount for sampled posts, including TikTok Knife 2,288.",
     "YouTube campaign counters refreshed Oct 12, 3:05 PM EDT: Door 1356, Anubis 550, Knife 1474, preview 410, episode 33, Make your work clear 41, From Ideas 4, historical campaign video ES 12. Campaign composite now 10,794; lifetime 155,246. Instagram/TikTok Oct 12 business posts still pending owner counters.",
-    "Numbers re-audit 2026-10-12: Instagram Professional Insights Sep 12\u2013Oct 11 = 20.0K views, 0 new followers, 58 content shared. /live Instagram inventory remains a 37-Reel lifetime sum (18,460), a different metric. Instagram Door inventory corrected from 979 to 1,544. Campaign-added headline is now 8,945; do not compare it to Insights 20.0K.",
+    "Numbers re-audit 2026-10-12: Instagram Professional Insights Sep 12–Oct 11 = 20.0K views, 0 new followers, 58 content shared. /live Instagram inventory remains a 37-Reel lifetime sum (18,460), a different metric. Instagram Door inventory corrected from 979 to 1,544. Campaign-added headline is now 8,945; do not compare it to Insights 20.0K.",
     "Lifetime goal: 250,000 overall reported video views by December 31 Eastern. Known total 153,397 after Door Instagram correction; historical coverage is not campaign growth.",
     "96 public measured records plus seven private/unlisted YouTube records in aggregate: 103 measured posts. Focused updates cover four YouTube Shorts, five TikTok posts and four Instagram Reels. X is excluded from headline totals. Other inventory dates remain unchanged.",
     "Focused native observations at 00:07-00:08 UTC on October 12 updated thirteen public posts. Full inventory observations remain dated around 19:49-19:52 UTC on October 11; component times stay separate.",
@@ -1216,7 +1200,7 @@
       "timestampBasis": "Native X time datetime attribute"
     },
     {
-      "title": "DTRT Lab \u2014 From Ideas to Useful Public Work",
+      "title": "DTRT Lab — From Ideas to Useful Public Work",
       "platform": "YouTube",
       "url": "https://www.youtube.com/watch?v=8uQyfvJnofI",
       "publishedAt": "2026-10-12T01:01:40Z",

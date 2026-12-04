@@ -21,7 +21,7 @@
 
   function link(href, label, on) {
     var cur = on ? ' aria-current="page"' : "";
-    return '<a href="' + root + href + '"' + cur + ">" + label + "</a>";
+    return '<a href="' + esHref(root + href) + '"' + cur + ">" + label + "</a>";
   }
 
   var sceneLang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
@@ -35,9 +35,27 @@
     else u.searchParams.delete("lang");
     return u.pathname + u.search + u.hash;
   }
+
+  function addLang(href, code) {
+    if (!code || !href) return href;
+    if (href.charAt(0) === "#") return href;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:)?\/\/([^/]*\.)?dtrtlab\.com([/:?]|$)/i.test(href)) return href;
+    var hash = "";
+    var hashAt = href.indexOf("#");
+    if (hashAt !== -1) {
+      hash = href.slice(hashAt);
+      href = href.slice(0, hashAt);
+    }
+    if (/(?:\?|&)lang=/.test(href)) return href + hash;
+    href += (href.indexOf("?") === -1 ? "?" : "&") + "lang=" + encodeURIComponent(code);
+    return href + hash;
+  }
+  function esHref(href) {
+    return addLang(href, sceneLang === "es" ? "es" : "");
+  }
   var html =
     '<div class="wrap nav-row">' +
-    '<a class="brand" href="' + root + 'index.html">DTRT LAB</a>' +
+    '<a class="brand" href="' + esHref(root + 'index.html') + '">DTRT LAB</a>' +
     '<nav class="links" id="site-links" aria-label="' + L.primary + '">' +
     link("mercado/index.html", L.shop, false) +
     link("contact.html", L.contact, contactOn) +
@@ -46,7 +64,7 @@
     "</nav>" +
     '<div class="nav-end">' +
     '<div class="nav-socials nav-socials-desktop" data-social-slot="nav"></div>' +
-    '<a class="nav-cta" id="nav-start" href="' + root + 'mercado/">' + L.shop + '</a>' +
+    '<a class="nav-cta" id="nav-start" href="' + esHref(root + 'mercado/') + '">' + L.shop + '</a>' +
     '<a href="' + withLang("en") + '" hreflang="en">EN</a>' +
     '<a href="' + withLang("es") + '" lang="es" hreflang="es">ES</a>' +
     '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-links">' + L.menu + '</button>' +
@@ -68,7 +86,7 @@
   if (!document.querySelector('link[href*="css/adapt.css"]')) {
     var adapt = document.createElement("link");
     adapt.rel = "stylesheet";
-    adapt.href = root + "css/adapt.css?v=20261203es10";
+    adapt.href = root + "css/adapt.css?v=20261204csp2";
     document.head.appendChild(adapt);
   }
 
@@ -80,13 +98,13 @@
     foot.innerHTML =
       '<div class="wrap">' +
       "<span>" + L.credit + "</span>" +
-      '<a href="' + root + 'mercado/">' + L.shop + '</a>' +
-      '<a href="' + root + 'index.html">' + L.home + '</a>' +
-      '<a href="' + root + 'contact.html">' + L.contact + '</a>' +
-      '<a href="' + root + 'lab.html">' + L.hobby + '</a>' +
-      '<a href="' + root + 'legal/privacy.html">' + L.privacy + '</a>' +
-      '<a href="' + root + 'legal/terms.html">' + L.terms + '</a>' +
-      '<a href="' + root + 'legal/cookies.html">' + L.cookies + '</a>' +
+      '<a href="' + esHref(root + 'mercado/') + '">' + L.shop + '</a>' +
+      '<a href="' + esHref(root + 'index.html') + '">' + L.home + '</a>' +
+      '<a href="' + esHref(root + 'contact.html') + '">' + L.contact + '</a>' +
+      '<a href="' + esHref(root + 'lab.html') + '">' + L.hobby + '</a>' +
+      '<a href="' + esHref(root + 'legal/privacy.html') + '">' + L.privacy + '</a>' +
+      '<a href="' + esHref(root + 'legal/terms.html') + '">' + L.terms + '</a>' +
+      '<a href="' + esHref(root + 'legal/cookies.html') + '">' + L.cookies + '</a>' +
       "</div>" +
       '<div class="wrap socials" data-social-slot="footer"></div>';
   }
@@ -115,7 +133,7 @@
       }
     }
   }
-  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>';
+  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + esHref(root + 'lab.html') + '">Lab / Pasatiempo</a> · <a href="' + esHref(root + 'mercado/') + '">Tienda</a>';
   var enHobbyHtml = 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
   var existingBanner = document.querySelector(".hobby-banner");
   if (existingBanner && sceneLang === "es") {
@@ -146,22 +164,16 @@
   }
 
   var ICONS = {
-    twitch:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.3 2 2.5 5.7v13.6h4.6V22l3.2-2.7h3.7L21.5 12V2H4.3zm15.4 9.2-3.2 3.2h-4.1l-2.8 2.3v-2.3H6.4V3.8h13.3v7.4z"/><path fill="currentColor" d="M16.2 6.2h1.6v4.8h-1.6V6.2zm-4.3 0h1.6v4.8h-1.6V6.2z"/></svg>',
-    kick:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h4.2v7.1L14.6 3H19l-7.3 8.1L19.2 21h-4.5l-6.5-7.4V21H4V3z"/></svg>',
+    website:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.6a15.65 15.65 0 0 0-1.23-3.24A8.03 8.03 0 0 1 18.93 8zM12 4.06c1.04 0 2.46 1.86 3.12 3.94H8.88C9.54 5.92 10.96 4.06 12 4.06zM4.26 14a13.2 13.2 0 0 1 0-4h3.02a16.6 16.6 0 0 0 0 4H4.26zM5.07 16h2.6a15.65 15.65 0 0 0 1.23 3.24A8.03 8.03 0 0 1 5.07 16zM12 19.94c-1.04 0-2.46-1.86-3.12-3.94h6.24c-.66 2.08-2.08 3.94-3.12 3.94zM16.07 16h2.86a8.03 8.03 0 0 1-3.83 3.24A15.65 15.65 0 0 0 16.07 16zM16.72 14H7.28a13.5 13.5 0 0 1 0-4h9.44a13.5 13.5 0 0 1 0 4zM16.07 8h2.86A8.03 8.03 0 0 0 15.1 4.76 15.65 15.65 0 0 1 16.07 8zM8.07 8A15.65 15.65 0 0 1 9.3 4.76 8.03 8.03 0 0 0 5.07 8h3z"/></svg>',
     youtube:
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23 12.2s0-3.2-.4-4.6c-.2-.9-.9-1.6-1.8-1.8C19.2 5.4 12 5.4 12 5.4s-7.2 0-8.8.4c-.9.2-1.6.9-1.8 1.8C1 9 1 12.2 1 12.2s0 3.2.4 4.6c.2.9.9 1.6 1.8 1.8 1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.4.4-4.6.4-4.6zM9.8 15.5v-6.6l6.2 3.3-6.2 3.3z"/></svg>',
     x:
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.6 3H20.4l-6.6 7.5L21.5 21h-6.2l-4.8-6.3L5.4 21H2.6l7.1-8.1L2.2 3h6.3l4.4 5.8L17.6 3zm-1.1 16.2h1.7L7.6 4.7H5.8l10.7 14.5z"/></svg>',
-    kofi:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 21s-6.6-4.2-6.6-8.6A3.7 3.7 0 0 1 12 9.2a3.7 3.7 0 0 1 6.6 3.2C18.6 16.8 12 21 12 21z"/></svg>',
     tiktok:
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 3h2.2a5.4 5.4 0 0 0 3.6 3.4v2.3a7.6 7.6 0 0 1-3.6-1v6.6a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .9.1v2.4a3.4 3.4 0 1 0 2.4 3.3V3z"/></svg>',
     instagram:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm8 1.8H8A3.2 3.2 0 0 0 4.8 8v8A3.2 3.2 0 0 0 8 19.2h8a3.2 3.2 0 0 0 3.2-3.2V8A3.2 3.2 0 0 0 16 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.4 6.4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>',
-    snapchat:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3c2.4 0 4.2 1.8 4.2 4.6v1.1c.5.2 1.2.3 1.6.8.3.4 0 .8-.4 1-.6.2-.8.5-.7.9.2.5 1.1.7 1.5 1.1.3.3.1.8-.3.9-.7.2-1.3.6-1.3 1.1 0 .8 1.6 1.5 2.4 1.7.4.1.5.6.2.9-.8.7-2.2 1-3.2.8-.3.7-1.2 1.6-4 1.6s-3.7-.9-4-1.6c-1 .2-2.4-.1-3.2-.8-.3-.3-.2-.8.2-.9.8-.2 2.4-.9 2.4-1.7 0-.5-.6-.9-1.3-1.1-.4-.1-.6-.6-.3-.9.4-.4 1.3-.6 1.5-1.1.1-.4-.1-.7-.7-.9-.4-.2-.7-.6-.4-1 .4-.5 1.1-.6 1.6-.8V7.6C7.8 4.8 9.6 3 12 3z"/></svg>'
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm8 1.8H8A3.2 3.2 0 0 0 4.8 8v8A3.2 3.2 0 0 0 8 19.2h8a3.2 3.2 0 0 0 3.2-3.2V8A3.2 3.2 0 0 0 16 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.4 6.4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>'
   };
 
   function escapeHtml(value) {
@@ -192,10 +204,31 @@
     return ICONS[id] || "";
   }
 
+
+  function isAssetHref(href) {
+    var path = String(href || "").split("#")[0].split("?")[0];
+    return /\.(css|js|png|svg|ico|webmanifest|woff2|jpe?g|gif|webp|mp4|epub|pdf)$/i.test(path);
+  }
+  function decorateEsLinks(rootEl) {
+    if (sceneLang !== "es") return;
+    var nodes = (rootEl || document).querySelectorAll("a[href]");
+    for (var i = 0; i < nodes.length; i++) {
+      var a = nodes[i];
+      if ((a.getAttribute("hreflang") || "").toLowerCase() === "en") continue;
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || href.charAt(0) === "?") continue;
+      if (isAssetHref(href)) continue;
+      if (/^(mailto|tel|sms|javascript):/i.test(href)) continue;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:)?\/\/([^/]*\.)?dtrtlab\.com([/:?]|$)/i.test(href)) continue;
+      a.setAttribute("href", addLang(href, "es"));
+    }
+  }
+
   function external(url, inner, extra) {
     var href = escapeHtml(url);
     var isSite = String(url || "").charAt(0) === "/" && String(url || "").charAt(1) !== "/";
     if (isSite) {
+      href = escapeHtml(esHref(url));
       return "<a href=\"" + href + "\"" + (extra || "") + ">" + inner + "</a>";
     }
     return (
@@ -357,7 +390,7 @@
       var foot = document.getElementById("site-foot");
       board.tabs.forEach(function (tab) {
         if (!tab || tab.status !== "live") return;
-        var href = root + "tab.html?id=" + encodeURIComponent(tab.id);
+        var href = esHref(root + "tab.html?id=" + encodeURIComponent(tab.id));
         if (nav && !nav.querySelector('a[href="' + href + '"]')) {
           var link = document.createElement("a");
           link.href = href;
@@ -392,4 +425,5 @@
     })
     .catch(function () {});
 
+  decorateEsLinks(document);
 })();

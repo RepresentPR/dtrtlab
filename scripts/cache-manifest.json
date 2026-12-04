@@ -5,15 +5,18 @@
   },
   "content/socials.js": {
     "hash": "1f475eb201e0c66ef2553f259744f0d13b85f77a966b1cd40302a42af58584e4",
-    "key": "20261203es6"
+    "key": [
+      "20261203es6",
+      "20261204csp1"
+    ]
   },
   "css/about.css": {
     "hash": "bea4b704de9d17aef9b871c504e418a7012c99d4e050375f0d9a7d107f82b99e",
     "key": "20261011-hub2"
   },
   "css/adapt.css": {
-    "hash": "29363cdf809671a711a9f41843808926c6597b147c20f9bf70834f2a4c0c85f3",
-    "key": "20261203es10"
+    "hash": "b9eeb15e605fbcf2766396adf63af0b136d16dc27d9bbc38934e4bac3c54a9c5",
+    "key": "20261204csp2"
   },
   "css/afterlight.css": {
     "hash": "07c1af73ddb1bafcc591a20ac916fb36e9f82e0a4893a36b986c224c82c66362",
@@ -91,8 +94,8 @@
     "key": "20261015-move1"
   },
   "css/lab.css": {
-    "hash": "2dc3d8536f10730ba1c6622ffdefbbe2f1b62cd2e78dac8bde9fac5b08e271b5",
-    "key": "20261203es10"
+    "hash": "ca0d91d341de69fa9f941c1f82f38266202a76365b0218a6fe5177a09471d668",
+    "key": "20261204csp2"
   },
   "css/live-extras.css": {
     "hash": "83770448d3d3b174ef726cf4a7248275ed5e13f23d2802d5f84a12ec35a2fae1",
@@ -107,8 +110,8 @@
     "key": "20261127h8"
   },
   "css/scene-base.css": {
-    "hash": "99f37c2690009b19ba879721ba75a2079fe26fdc64cf7ecb1f90e99d0a3f64a6",
-    "key": "20261203es10"
+    "hash": "73458a7297684b96e7a32115e099dfce904ca0a632983c89f8bbfe99d313a983",
+    "key": "20261204csp2"
   },
   "css/scene-hub.css": {
     "hash": "2cf47989726edbbf18dd62b34d79ceb87b0ad62382cfc2f7a356d0df59cb83af",
@@ -230,8 +233,8 @@
     "key": "20261127h8"
   },
   "js/nav.js": {
-    "hash": "2338fe806c9dbe078d1c96ba29ee85b199b3ef6a6d12b5f6af2579f5187a8ba0",
-    "key": "20261203es11"
+    "hash": "f17b5b9f0fea9d8331a8f7dbe63da6b8e959e3705e4f477b16d730f3070cedb7",
+    "key": "20261204csp2"
   },
   "js/product.js": {
     "hash": "a2c1d55855cb8187f72d894e2bc00288293b8765c5e5a411ebe301c2ba0bbd21",
@@ -242,8 +245,8 @@
     "key": "20261115-rel1"
   },
   "js/scene-nav.js": {
-    "hash": "2f29b46eb21716726bd46187a5fa1e2debd49fd79158c0209d04deef8da252e4",
-    "key": "20261203es10"
+    "hash": "18cd7766763d257e6f67657d56ba4f9e52a3526382d156d7ab87cf923b91f6f3",
+    "key": "20261204csp2"
   },
   "js/visit.js": {
     "hash": "10571d49090f6b21e443c0a1f1d728e8424392ea40b12baf3b9f23d48b59b94f",
@@ -282,8 +285,8 @@
     "key": "20261203es10"
   },
   "sw.js": {
-    "hash": "b93e0cc437209e77054ff7b1ccd8ff29ef37725c27ade812385a9981b8547641",
-    "key": "20261203es11"
+    "hash": "70488c0536a12b4ec680265634c86ae281d40ce7412148bceb52377b3833eaba",
+    "key": "20261204csp2"
   },
   "watch/watch.css": {
     "hash": "0b8026e65ae3b40c91b7dfdf31a94e579c60b0222bd1d5ce8999b2ffc29870f1",

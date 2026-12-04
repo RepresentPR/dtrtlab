@@ -71,3 +71,28 @@ test('/live never saves the password unless the owner ticks "remember"', () => {
   }
   assert.ok(!/sessionStorage\.setItem\([^)]*pw/.test(js), 'raw password must not go to sessionStorage');
 });
+
+test('every public inline script hash is in that page meta CSP and in the worker CSP', () => {
+  const worker = fs.readFileSync(path.join(ROOT, 'cloudflare/_worker.js'), 'utf8');
+  const cspAssign = worker.match(/const CSP = "([^"]+)"/);
+  assert.ok(cspAssign, 'worker CSP constant missing');
+  const workerScriptSrc = (cspAssign[1].match(/script-src ([^;]+)/) || [])[1] || '';
+  assert.ok(!/unsafe-inline/.test(workerScriptSrc), 'worker script-src must not allow unsafe-inline');
+  let pages = 0;
+  let hashes = 0;
+  for (const f of walk(ROOT)) {
+    const s = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(ROOT, f).split(path.sep).join('/');
+    const list = inlineHashes(s);
+    if (!list.length) continue;
+    const scriptSrc = ((csp(s) || '').match(/script-src ([^;]+)/) || [])[1] || '';
+    if (!scriptSrc || /unsafe-inline/.test(scriptSrc)) continue;
+    pages += 1;
+    for (const h of list) {
+      hashes += 1;
+      assert.ok(scriptSrc.includes(h), `${rel}: inline script hash ${h} missing from page meta CSP`);
+      assert.ok(workerScriptSrc.includes(h), `${rel}: inline script hash ${h} missing from worker CSP`);
+    }
+  }
+  assert.ok(pages > 0 && hashes > 0, 'expected at least one inline script to check');
+});
