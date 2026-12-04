@@ -119,14 +119,14 @@
     if (!document.querySelector('link[href*="css/adapt.css"]')) {
       var adapt = document.createElement("link");
       adapt.rel = "stylesheet";
-      adapt.href = root + "css/adapt.css?v=20261204bake1";
+      adapt.href = root + "css/adapt.css?v=20261204es1";
       document.head.appendChild(adapt);
     }
     var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
-    if (!window.__donateInit) { var ds = document.createElement("script"); ds.src = root + "js/donate.js?v=20261009"; ds.defer = true; document.head.appendChild(ds); }
+    if (!window.__donateInit) { var ds = document.createElement("script"); ds.src = root + "js/donate.js?v=20261204es1"; ds.defer = true; document.head.appendChild(ds); }
     if (!document.querySelector('script[src*="js/biz-lang.js"]')) {
       var bizLang = document.createElement("script");
-      bizLang.src = root + "js/biz-lang.js?v=20261127r8d";
+      bizLang.src = root + "js/biz-lang.js?v=20261204es1";
       bizLang.defer = true;
       document.head.appendChild(bizLang);
     }
@@ -583,7 +583,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261204bake3").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261204es2").catch(function () {});
     });
   }
 })();

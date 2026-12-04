@@ -82,6 +82,10 @@ exclude:
   - js/find-me.js
   - js/stats.js
   - js/mercado-allowlist.js
+  - netlify.toml
+  - .nojekyll
+  - live/dashboard.js
+  - live/dashboard.css
 include:
   - .well-known
   - _headers

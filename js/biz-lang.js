@@ -1,7 +1,8 @@
 /* Spanish title, h1 and lead for served pages that load js/nav.js. Each entry translates that page's current English. */
 (function () {
   "use strict";
-  var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) ? "es" : "en";
+  var here = (location.pathname || "/").replace(/\/index\.html$/, "/") || "/";
+  var lang = (here === "/es" || here === "/es/" || here.indexOf("/es/") === 0 || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || ((document.documentElement && document.documentElement.lang) || "").toLowerCase() === "es") ? "es" : "en";
   if (lang !== "es") return;
   document.documentElement.lang = "es";
   var dataEs = document.querySelectorAll("[data-es]");
@@ -14,6 +15,8 @@
   for (var j = 0; j < ariaEs.length; j++) ariaEs[j].setAttribute("aria-label", ariaEs[j].getAttribute("data-es-aria"));
   if (document.body && document.body.getAttribute("data-journey-page")) return;
   var path = (location.pathname || "/").replace(/\/index\.html$/, "/");
+  if (path === "/es" || path === "/es/") path = "/";
+  else if (path.indexOf("/es/") === 0) path = path.slice(3) || "/";
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
   var pages = {
     "/lab.html": { title: "Lab / Pasatiempo — DTRT Lab" },

@@ -6,7 +6,7 @@
    are stale-while-revalidate. Media, byte ranges, JSON and third
    parties bypass this worker's cache.
 */
-var VERSION = "20261203es11";
+var VERSION = "20261204es2";
 var CACHE = "dtrtlab-" + VERSION;
 var PRECACHE = [
   "/",
@@ -34,21 +34,21 @@ var PRECACHE = [
   "/worlds.html",
   "/css/fonts.css?v=20261010n",
   "/css/lab.css?v=20261204csp2",
-  "/css/adapt.css?v=20261204bake1",
+  "/css/adapt.css?v=20261204es1",
   "/css/hub.css?v=20261010n",
   "/css/afterlight.css?v=20261010n",
-  "/js/nav.js?v=20261204bake3",
+  "/js/nav.js?v=20261204es2",
   "/js/hub.js?v=20261203es7",
   "/js/contact-topic.js?v=20261127r8c",
-  "/js/live-extras.js?v=20261203es6",
+  "/js/live-extras.js?v=20261204es1",
   "/js/live-pulse.js?v=20261016-qa3",
   "/live/dashboard.js?v=20261016-qa3",
-  "/js/product.js?v=20261010n",
-  "/js/media.js?v=20261010n",
-  "/js/content.js?v=20261010n",
+  "/js/product.js?v=20261204es1",
+  "/js/media.js?v=20261204es1",
+  "/js/content.js?v=20261204es1",
   "/js/forms.js?v=20261010n",
   "/js/afterlight.js?v=20261010n",
-  "/js/releases.js?v=20261115-rel1",
+  "/js/releases.js?v=20261204es1",
   "/content/clips.js?v=20261010n",
   "/content/socials.js?v=20261203es6",
   "/ask/",
@@ -58,7 +58,7 @@ var PRECACHE = [
   "/css/knowledge-home.css?v=20261112-notebook1",
   "/css/dream.css?v=20261115-dream4",
   "/css/socials.css?v=20261115-socials3",
-  "/js/visit.js?v=20261127h8",
+  "/js/visit.js?v=20261204es1",
   "/img/brand/mark.svg?v=la20261015",
   "/favicon.ico",
   "/assets/fonts/source-sans-3-latin.woff2",

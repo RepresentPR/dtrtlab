@@ -33,7 +33,7 @@ test.describe('baked static site', () => {
 
   test('config exclude lists company, owner.enc, retired og, and retired stubs', () => {
     const ex = loadExclude();
-    for (const need of ['img/company', 'live/owner.enc.json', 'shop.html', 'job-desk', 'img/brand/og-owner-dashboard.png', 'vercel.json']) {
+    for (const need of ['img/company', 'live/owner.enc.json', 'shop.html', 'job-desk', 'img/brand/og-owner-dashboard.png', 'vercel.json', 'netlify.toml', 'live/dashboard.js', 'live/dashboard.css']) {
       assert.ok(ex.includes(need), 'exclude missing ' + need);
     }
   });
@@ -58,7 +58,11 @@ test.describe('baked static site', () => {
       'shop.html',
       'about.html',
       'index.es.html',
-      'legal/privacy.es.html'
+      'legal/privacy.es.html',
+      'netlify.toml',
+      '.nojekyll',
+      'live/dashboard.js',
+      'live/dashboard.css'
     ];
     for (const rel of banned) {
       assert.equal(rels.includes(rel), false, rel);
@@ -168,4 +172,58 @@ test.describe('baked static site', () => {
     assert.ok(!/X-Robots-Tag:\s*noindex/i.test(src));
     fs.rmSync(copy, { recursive: true, force: true });
   });
+
+  test('ES pages have no base href, keep hash anchors, and legal pages have an icon', () => {
+    const esPages = rels.filter((r) => r.startsWith('es/') && r.endsWith('.html'));
+    assert.ok(esPages.length >= 47, 'expected 47 ES pages, got ' + esPages.length);
+    const bad = [];
+    for (const rel of esPages) {
+      const text = fs.readFileSync(path.join(staged, rel), 'utf8');
+      if (/<base\b/i.test(text)) bad.push(rel + ' has <base>');
+      const hashes = [];
+      const re = /\bhref=(["'])(#[^"']*)\1/gi;
+      let m;
+      while ((m = re.exec(text))) hashes.push(m[2]);
+      for (const h of hashes) {
+        if (h.startsWith('/#') || (h.startsWith('/') && !h.startsWith('/es/'))) bad.push(rel + ' hash left page: ' + h);
+      }
+    }
+    assert.deepEqual(bad, []);
+    for (const rel of ['es/legal/privacy.html', 'es/legal/terms.html', 'es/legal/cookies.html', 'es/legal/refunds.html', 'es/legal/dmca.html']) {
+      const text = fs.readFileSync(path.join(staged, rel), 'utf8');
+      assert.match(text, /rel=["']icon["']/, rel + ' missing icon');
+    }
+  });
+
+  test('ES redirect stubs stay on /es/ and lab is not forced into English-only', () => {
+    const afterlight = fs.readFileSync(path.join(staged, 'es/stories/afterlight/index.html'), 'utf8');
+    assert.match(afterlight, /data-redirect=["']\/es\/story\.html["']/);
+    assert.doesNotMatch(afterlight, /data-redirect=["']\/story\.html["']/);
+    assert.match(afterlight, /url=\/es\/story\.html/);
+    const hq = fs.readFileSync(path.join(staged, 'es/hq/index.html'), 'utf8');
+    assert.match(hq, /location\.replace\(["']\/es\/live\//);
+    assert.doesNotMatch(hq, /location\.replace\(["']\/live\//);
+    const stats = fs.readFileSync(path.join(staged, 'es/stats.html'), 'utf8');
+    assert.match(stats, /location\.replace\(['"]\/es\/live\//);
+    assert.doesNotMatch(stats, /url=\/live\//);
+    const lab = fs.readFileSync(path.join(staged, 'es/lab.html'), 'utf8');
+    assert.doesNotMatch(lab, /Esta página está disponible solo en inglés/);
+    assert.match(lab, /data-es=/);
+  });
+
+  test('public build drops Diversia promo, the owner-dashboard prompt, and .nojekyll/netlify.toml', () => {
+    const promoSrc = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/promo.json'), 'utf8'));
+    assert.ok((promoSrc.entries || []).some((e) => /diversia/i.test(String(e.name || ''))), 'source promo.json still holds Diversia');
+    const promo = JSON.parse(fs.readFileSync(path.join(staged, 'content/promo.json'), 'utf8'));
+    assert.ok(!(promo.entries || []).some((e) => /diversia/i.test(String((e && e.name) || ''))), 'Diversia leaked into public promo.json');
+    const live = fs.readFileSync(path.join(staged, 'live/index.html'), 'utf8');
+    assert.doesNotMatch(live, /HQ password|id=["']lock["']|owner\.enc/i);
+    assert.match(live, /lab\.html#public-results/);
+    assert.ok(fs.existsSync(path.join(ROOT, 'scripts/unserved/live-owner-dashboard.html')), 'dashboard source archived');
+    assert.ok(fs.existsSync(path.join(ROOT, 'live/index.html')), 'git source of /live/ was not deleted');
+    assert.equal(rels.includes('.nojekyll'), false);
+    assert.equal(rels.includes('netlify.toml'), false);
+    assert.ok(fs.existsSync(path.join(ROOT, 'netlify.toml')), 'netlify.toml stays in git');
+  });
+
 });

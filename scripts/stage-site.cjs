@@ -51,7 +51,6 @@ function stage(dest, root = ROOT) {
   fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(dest, { recursive: true });
   copyDir(root, dest, '', entries);
-  fs.writeFileSync(path.join(dest, '.nojekyll'), '');
   require('./bake-static.cjs').bake(dest, root);
   return dest;
 }

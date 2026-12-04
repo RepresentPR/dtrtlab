@@ -19,12 +19,50 @@ const OG_IMG = 'https://dtrtlab.com/img/brand/og-mercado.png';
 const OG_ALT = 'DTRT LAB / Do the right thing.';
 const CRISIS_INNER = 'If you\'re thinking about suicide or in crisis: <a href="tel:988">call</a> or <a href="sms:988">text 988</a> (US) · Si estás en crisis: llama o textea al <a href="tel:988">988</a> · <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a> (outside US)';
 const CRISIS_ROOT = '<link rel="stylesheet" href="/css/crisis-line.css?v=20261127r8d"><div id="dtrt-crisis-root" role="note"><p class="site-crisis dtrt-crisis-line">' + CRISIS_INNER + '</p></div><script src="/js/crisis-line.js?v=20261127r8d"></script>';
-const NAV_V = '20261204bake1';
+const NAV_V = '20261204es2';
 
 // Tiny ?lang=es → /es/... redirect. CSP-hashed. Keep this string stable.
 const LANG_REDIRECT_JS = '(function(){try{var q=location.search||"";if(!/(?:^|[?&])lang=es(?:&|$)/.test(q))return;var p=location.pathname||"/";if(p==="/es"||p==="/es/"||p.indexOf("/es/")===0)return;var dest=(p==="/"||p==="/index.html")?"/es/":"/es"+(p.charAt(0)==="/"?p:"/"+p);location.replace(dest+(location.hash||""))}catch(e){}})();';
 const LANG_REDIRECT_HASH = 'sha256-' + crypto.createHash('sha256').update(LANG_REDIRECT_JS, 'utf8').digest('base64');
 const LANG_REDIRECT_TAG = '<script>' + LANG_REDIRECT_JS + '</script>';
+
+// Runtime noindex for non-canonical hosts (*.pages.dev alias and previews).
+// _headers cannot vary by host, so production repo _headers stay indexable.
+const HOST_NOINDEX_JS = '(function(){try{var h=(location.hostname||"").replace(/\\.$/,"").toLowerCase();if(h==="dtrtlab.com"||h==="www.dtrtlab.com")return;var m=document.createElement("meta");m.setAttribute("name","robots");m.setAttribute("content","noindex, nofollow");document.head.appendChild(m);}catch(e){}})();';
+const HOST_NOINDEX_TAG = '<script>' + HOST_NOINDEX_JS + '</script>';
+
+const ICON_LINKS = '<link rel="icon" href="/favicon.ico" sizes="48x48">' +
+  '<link rel="icon" href="/img/brand/mark.svg?v=la20261015" type="image/svg+xml">' +
+  '<link rel="icon" href="/img/brand/favicon-32.png?v=la20261015" type="image/png" sizes="32x32">' +
+  '<link rel="icon" href="/img/brand/favicon-16.png?v=la20261015" type="image/png" sizes="16x16">' +
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=la20261015" sizes="180x180">';
+
+// Public /live/ stub (owner-dashboard password form archived at scripts/unserved/).
+const LIVE_PUBLIC_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DTRT Lab</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Public Lab results live at /lab.html.">
+  <link rel="canonical" href="https://dtrtlab.com/lab.html">
+  ${ICON_LINKS}
+  <link rel="stylesheet" href="/css/socials.css?v=20261115-socials3">
+  <script>if(location.hash&&location.hash.length>1)location.replace("/lab.html"+location.hash);</script>
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main id="main">
+    <h1>DTRT Lab</h1>
+    <p>Public results moved to <a href="/lab.html#public-results">Lab / Hobby</a>.</p>
+  </main>
+  <footer id="site-foot"></footer>
+  <script defer src="/js/nav.js?v=20261204es2"></script>
+</body>
+</html>
+`;
+
 
 function sha256(text) {
   return 'sha256-' + crypto.createHash('sha256').update(String(text), 'utf8').digest('base64');
@@ -76,6 +114,10 @@ function withVisitorRewrites(html) {
   out = out.replace(/(?<![A-Za-z0-9_-])nav\.js\?v=[^"'&\s>]+/g, 'nav.js?v=' + NAV_V);
   out = out.replace(/(?<![A-Za-z0-9_-])scene-nav\.js\?v=[^"'&\s>]+/g, 'scene-nav.js?v=' + NAV_V);
   out = out.replace(/(adapt\.css)\?v=[^"'&\s>]+/g, 'adapt.css?v=' + NAV_V);
+  out = out.replace(/(biz-lang\.js)\?v=[^"'&\s>]+/g, 'biz-lang.js?v=' + NAV_V);
+  out = out.replace(/(contact-lang\.js)\?v=[^"'&\s>]+/g, 'contact-lang.js?v=' + NAV_V);
+  out = out.replace(/(visit\.js)\?v=[^"'&\s>]+/g, 'visit.js?v=' + NAV_V);
+  out = out.replace(/(intake-reference\.js)\?v=[^"'&\s>]+/g, 'intake-reference.js?v=' + NAV_V);
   out = out.replace(/(content\/socials\.js)(?![^\s"']*\?v=)/g, 'content/socials.js?v=20261203es6');
   out = out.replace(/<a\b[^>]*href=["']https?:\/\/(?:www\.)?(?:kick\.com|twitch\.tv|clips\.twitch\.tv|player\.twitch\.tv)[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, '');
   out = out.replace(/crisis-line\.(js|css)\?v=20261127h5/g, 'crisis-line.$1?v=20261127h8');
@@ -276,8 +318,17 @@ function resolveAgainst(url, dir) {
   }
 }
 
+function absolutizeStyleUrls(css, dir) {
+  return String(css).replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (m, q, url) => {
+    url = String(url).trim();
+    if (shouldLeaveUrl(url) || url.charAt(0) === '/') return m;
+    const abs = resolveAgainst(url, dir);
+    return 'url(' + (q || '') + abs + (q || '') + ')';
+  });
+}
+
 function absolutizeUrls(html, dir) {
-  html = String(html).replace(/\b(href|src|poster|data-src|action)=(["'])([^"']+)\2/gi, (m, attr, q, url) => {
+  html = String(html).replace(/\b(href|src|poster|data-src|action|data-redirect|data-base)=(["'])([^"']+)\2/gi, (m, attr, q, url) => {
     if (shouldLeaveUrl(url) || url.charAt(0) === '/') return m;
     return attr + '=' + q + resolveAgainst(url, dir) + q;
   });
@@ -290,7 +341,86 @@ function absolutizeUrls(html, dir) {
     }).join(', ');
     return 'srcset=' + q + next + q;
   });
+  html = html.replace(/\bstyle=(["'])([^"']*)\1/gi, (m, q, val) => 'style=' + q + absolutizeStyleUrls(val, dir) + q);
+  html = html.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (m, attrs, body) => '<style' + attrs + '>' + absolutizeStyleUrls(body, dir) + '</style>');
+  html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (m, attrs, body) => {
+    if (/\bsrc\s*=/.test(attrs)) return m;
+    const next = body.replace(/(["'])((?:\.\.\/)+[^"']+|\.\/[^"']+)\1/g, (mm, q, url) => {
+      if (shouldLeaveUrl(url)) return mm;
+      return q + resolveAgainst(url, dir) + q;
+    });
+    return '<script' + attrs + '>' + next + '</script>';
+  });
   return html;
+}
+
+function rewriteEsRedirects(html, currentPath) {
+  html = String(html).replace(/\bdata-redirect=(["'])([^"']*)\1/gi, (m, q, url) => {
+    const next = toEsHref(url, currentPath);
+    return next === url ? m : 'data-redirect=' + q + next + q;
+  });
+  html = html.replace(/(\bcontent=(["']))([^"']*?\burl=)([^"'\s]+)([^"']*\2)/gi, (m, pre, q, mid, url, post) => {
+    const next = toEsHref(url, currentPath);
+    return next === url ? m : pre + mid + next + post;
+  });
+  html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (m, attrs, body) => {
+    if (/\bsrc\s*=/.test(attrs)) return m;
+    let next = body.replace(/\blocation\.(replace|assign)\(\s*(["'])([^"']*)\2/g, (mm, fn, q, url) => {
+      const dest = toEsHref(url, currentPath);
+      return dest === url ? mm : 'location.' + fn + '(' + q + dest + q;
+    });
+    next = next.replace(/\blocation\.href\s*=\s*(["'])([^"']*)\1/g, (mm, q, url) => {
+      const dest = toEsHref(url, currentPath);
+      return dest === url ? mm : 'location.href=' + q + dest + q;
+    });
+    return '<script' + attrs + '>' + next + '</script>';
+  });
+  return html;
+}
+
+function withIconLinks(html) {
+  if (/rel\s*=\s*(["']?)icon\1/i.test(html)) return html;
+  if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, (m) => m + ICON_LINKS);
+  return ICON_LINKS + html;
+}
+
+function stripBaseTags(html) {
+  return String(html).replace(/<base\b[^>]*>/gi, '');
+}
+
+function withHostNoindex(html) {
+  if (html.includes(HOST_NOINDEX_JS)) return html;
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, HOST_NOINDEX_TAG + '</head>');
+  return HOST_NOINDEX_TAG + html;
+}
+
+function filterPublicPromo(dest) {
+  const file = path.join(dest, 'content/promo.json');
+  if (!fs.existsSync(file)) return;
+  let data;
+  try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return; }
+  if (!Array.isArray(data.entries)) return;
+  const next = data.entries.filter((e) => !/diversia/i.test(String((e && e.name) || '')));
+  if (next.length === data.entries.length) return;
+  data.entries = next;
+  fs.writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
+}
+
+function replaceLiveDashboard(dest) {
+  const live = path.join(dest, 'live/index.html');
+  fs.mkdirSync(path.dirname(live), { recursive: true });
+  fs.writeFileSync(live, LIVE_PUBLIC_HTML);
+  for (const rel of ['live/dashboard.js', 'live/dashboard.css']) {
+    const f = path.join(dest, rel);
+    if (fs.existsSync(f)) fs.unlinkSync(f);
+  }
+}
+
+function dropUnpublishedArtifacts(dest) {
+  for (const rel of ['.nojekyll', 'netlify.toml']) {
+    const f = path.join(dest, rel);
+    if (fs.existsSync(f)) fs.unlinkSync(f);
+  }
 }
 
 function rewriteEsAnchors(html, currentPath) {
@@ -320,9 +450,10 @@ function withCrisisBody(html, opts) {
   if (isEs) html = setHtmlLang(html, 'es');
   if (isEs) html = absolutizeUrls(html, dirOf(enPathOf(pathname)));
   if (isEs) html = rewriteEsAnchors(html, pathname);
-  if (isEs && !/<base\b/i.test(html)) {
-    html = html.replace(/<head\b[^>]*>/i, (m) => m + '<base href="/">');
-  }
+  if (isEs) html = rewriteEsRedirects(html, pathname);
+  html = stripBaseTags(html);
+  if (isEs) html = withIconLinks(html);
+  html = withHostNoindex(html);
   if (!isEs && !/^\/es(\/|$)/.test(pathname) && !html.includes(LANG_REDIRECT_JS)) {
     if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, LANG_REDIRECT_TAG + '</head>');
     else html = LANG_REDIRECT_TAG + html;
@@ -471,6 +602,10 @@ function bake(dest, root, opts) {
   opts = opts || {};
   const preview = opts.preview === true || process.env.DTRT_PREVIEW === '1';
 
+  replaceLiveDashboard(dest);
+  filterPublicPromo(dest);
+  dropUnpublishedArtifacts(dest);
+
   // Drop blocked / retired sources first, but keep *.es.html until we copy them.
   for (const rel of walkFiles(dest, '')) {
     const asFile = '/' + rel.replace(/\\/g, '/');
@@ -522,6 +657,7 @@ function bake(dest, root, opts) {
   }
   const csp = mergeCsp(readWorkerCsp(root), [...hashes]);
   writeHeaders(dest, csp, preview);
+  dropUnpublishedArtifacts(dest);
 
   const leaked = blockedServedIn(dest);
   if (leaked.length) {

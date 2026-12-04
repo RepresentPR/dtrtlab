@@ -1,4 +1,8 @@
 name: deploy-cloudflare
+# Noindex: non-production deploys (pages.dev preview / any ref other than main)
+# set DTRT_PREVIEW=1 so cf-pages-bundle injects X-Robots-Tag noindex. The
+# production dtrtlab.pages.dev alias cannot get a host-varying _headers line;
+# baked HTML injects a robots meta on non-canonical hosts instead.
 # Deploys main to the Cloudflare Pages project "dtrtlab" (dtrtlab.com), replacing manual
 # direct uploads. It only deploys when every check passes, in this order:
 #   tests (node + python + Jekyll), site-gate (Fix 7 browser gate), gates (done_gate + copy_lint)
@@ -63,6 +67,11 @@ jobs:
       - name: Stage public site
         run: node scripts/stage-site.cjs _site
       - name: Add worker + auction files (refuses without /auction, /bid, /private 404)
+        env:
+          # Non-production (non-main) deploys, including pages.dev preview
+          # aliases, must ship X-Robots-Tag noindex. Production main stays
+          # indexable; the baked host-aware script noindexes *.pages.dev.
+          DTRT_PREVIEW: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
         run: node scripts/cf-pages-bundle.cjs _site
       - name: Deploy to Cloudflare Pages (production branch main)
         id: deploy

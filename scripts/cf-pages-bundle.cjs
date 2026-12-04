@@ -10,8 +10,10 @@
 // Bindings (KV BIDS, env vars) live in the Pages project settings, so there must be
 // no wrangler.toml / wrangler.json here: one would replace those bindings.
 // Preview noindex: _headers cannot vary by host, so production must not ship
-// X-Robots-Tag noindex. Set DTRT_PREVIEW=1 (golive preview deploy script) to
-// append noindex to the staged _headers only.
+// X-Robots-Tag noindex. The deploy-cloudflare workflow sets DTRT_PREVIEW=1 for
+// non-main / preview deploys so those artifacts get X-Robots-Tag noindex.
+// The production pages.dev alias is covered by a host-aware robots script in
+// the baked HTML (canonical dtrtlab.com / www stay indexable).
 const fs = require('fs');
 const path = require('path');
 

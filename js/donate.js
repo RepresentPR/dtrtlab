@@ -4,7 +4,7 @@
   var src = (s && s.src) || "";
   base = src.replace(/js\/donate\.js.*$/, "");
   if (window.__donateInit) return; window.__donateInit = true;
-  fetch(base + "content/donate.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+  fetch("/content/donate.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     var ms = ((d && d.methods) || []).filter(function (m) { return m && (m.url || "").trim(); });
     var url = (d && d.url || "").trim() || (ms[0] && ms[0].url) || "";
     var slots = document.querySelectorAll("[data-donate]");

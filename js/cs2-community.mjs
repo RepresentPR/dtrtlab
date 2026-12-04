@@ -21,11 +21,11 @@ import {
 // Launch community accounts only after the backend and privacy notice are reviewed.
 const COMMUNITY_ENABLED = false;
 
-const cs2 = await fetch("content/cs2.json", { cache: "no-store" }).then(function (res) {
+const cs2 = await fetch("/content/cs2.json", { cache: "no-store" }).then(function (res) {
   if (!res.ok) throw new Error("content/cs2.json");
   return res.json();
 });
-const pack = await fetch("content/crosshairs.json", { cache: "no-store" }).then(function (res) {
+const pack = await fetch("/content/crosshairs.json", { cache: "no-store" }).then(function (res) {
   if (!res.ok) throw new Error("content/crosshairs.json");
   return res.json();
 });
@@ -588,7 +588,7 @@ function renderTabs() {
     meta.className = "status";
     meta.textContent = tabStatusLine(tab) + " · " + tab.votes + " vote" + (tab.votes === 1 ? "" : "s");
     const preview = document.createElement("a");
-    preview.href = "tab.html?id=" + encodeURIComponent(tab.id);
+    preview.href = "/tab.html?id=" + encodeURIComponent(tab.id);
     preview.textContent = "Preview";
     card.append(kicker, title, blurb, meta, preview);
     if (tab.status === "preview") {

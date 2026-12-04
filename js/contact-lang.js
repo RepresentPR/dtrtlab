@@ -1,6 +1,8 @@
 /* Spanish for /contact.html?lang=es. */
 (function () {
-  if (!/(?:\?|&)lang=es(?:&|$)/.test(location.search)) return;
+  var here = (location.pathname || "/").replace(/\/index\.html$/, "/") || "/";
+  var isEs = here === "/es" || here === "/es/" || here.indexOf("/es/") === 0 || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || ((document.documentElement && document.documentElement.lang) || "").toLowerCase() === "es";
+  if (!isEs) return;
   document.documentElement.lang = "es";
   document.title = "Contacto — Ian | DTRT Lab";
   var map = {

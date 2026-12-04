@@ -156,3 +156,23 @@ body.nav-open { overflow: hidden; }
   header.nav nav.links,
   #site-nav nav.links { z-index: 41; }
 }
+
+/* Cheap wrap so long Spanish footers don't overflow 390px
+   (clips, radio, versions, workshop-guide). */
+@media (max-width: 430px) {
+  #site-foot,
+  footer#site-foot,
+  .site-footer,
+  footer.foot {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  #site-foot nav,
+  footer nav,
+  .site-footer nav,
+  footer.foot nav,
+  footer .wrap {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

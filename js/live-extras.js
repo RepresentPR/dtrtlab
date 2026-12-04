@@ -3,7 +3,7 @@
    Works on /live (relative ../content) and in OBS (data-base="https://dtrtlab.com/content/"). */
 (function(){
 const root=document.getElementById('lfx');if(!root)return;
-const BASE=root.dataset.base||'../content/',esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BASE=root.dataset.base||'/content/',esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const https=u=>typeof u==='string'&&/^https:\/\//.test(u);
 let SUP={},REV={reviews:[]},PRO={entries:[]},ri=0;
 const get=async f=>{try{const r=await fetch(BASE+f+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};

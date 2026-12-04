@@ -1,9 +1,6 @@
 (function () {
   function load() {
-    var parts = (location.pathname || "").replace(/\\/g, "/").split("/").filter(Boolean);
-    if (parts.length && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) parts.pop();
-    var root = parts.length ? "../".repeat(parts.length) : "";
-    return fetch(root + "content/product.json", { cache: "no-store" }).then(function (r) {
+    return fetch("/content/product.json", { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("product.json");
       return r.json();
     });

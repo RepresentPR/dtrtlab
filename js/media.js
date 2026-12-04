@@ -25,6 +25,19 @@
   var dlgImg = dlg.querySelector("img");
   var dlgCap = dlg.querySelector("p");
   var closeBtn = dlg.querySelector(".lightbox-close");
+  function absPath(u) {
+    u = String(u || "");
+    if (!u || u.charAt(0) === "/" || /^(https?:)?\/\//i.test(u) || u.indexOf("data:") === 0) return u;
+    return "/" + u.replace(/^\.\//, "");
+  }
+  function absSrcset(v) {
+    return String(v || "").split(",").map(function (part) {
+      var bits = part.trim().split(/\s+/);
+      if (bits[0]) bits[0] = absPath(bits[0]);
+      return bits.join(" ");
+    }).join(", ");
+  }
+
   function swapExt(value, ext) {
     return String(value || "").replace(/\.(jpe?g|png)(?=(\?|#|\s|$))/gi, "." + ext);
   }
@@ -34,12 +47,12 @@
     ["avif", "webp"].forEach(function (ext) {
       var source = document.createElement("source");
       source.type = "image/" + ext;
-      source.srcset = m.srcset ? swapExt(m.srcset, ext) : swapExt(m.src, ext);
+      source.srcset = m.srcset ? absSrcset(swapExt(m.srcset, ext)) : absPath(swapExt(m.src, ext));
       picture.appendChild(source);
     });
     var img = document.createElement("img");
-    img.src = swapExt(m.src, "webp");
-    if (m.srcset) img.srcset = swapExt(m.srcset, "webp");
+    img.src = absPath(swapExt(m.src, "webp"));
+    if (m.srcset) img.srcset = absSrcset(swapExt(m.srcset, "webp"));
     img.alt = m.alt || "";
     img.width = m.w || 1920;
     img.height = m.h || 1080;
@@ -50,7 +63,7 @@
   }
 
   function open(m) {
-    dlgImg.src = swapExt(m.src, "webp");
+    dlgImg.src = absPath(swapExt(m.src, "webp"));
     dlgImg.alt = m.alt || "";
     dlgCap.textContent = m.caption;
     if (typeof dlg.showModal === "function") dlg.showModal();

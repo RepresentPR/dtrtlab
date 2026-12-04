@@ -1,7 +1,8 @@
 /* Spanish copy for /links/ via ?lang=es, same switch as js/nav.js. Text comes from data-es attributes. */
 (function () {
   "use strict";
-  var es = /(?:\?|&)lang=es(?:&|$)/.test(location.search);
+  var here = (location.pathname || "/").replace(/\/index\.html$/, "/") || "/";
+  var es = here === "/es" || here === "/es/" || here.indexOf("/es/") === 0 || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || ((document.documentElement && document.documentElement.lang) || "").toLowerCase() === "es";
   var links = document.querySelectorAll("[data-lang-link]");
   for (var i = 0; i < links.length; i++) {
     if ((links[i].getAttribute("data-lang-link") === "es") === es) links[i].setAttribute("aria-current", "true");

@@ -22,6 +22,10 @@ const EXTRA_404 = [
   '/vercel.json',
   '/content/sponsors.json',
   '/live/owner.enc.json',
+  '/live/dashboard.js',
+  '/live/dashboard.css',
+  '/netlify.toml',
+  '/.nojekyll',
   '/private',
   '/private/',
   '/private/index.html'
@@ -44,6 +48,10 @@ const RETIRED_PREFIXES = ['/map/', '/job-desk/', '/demo/', '/partner/', '/notebo
 const CONFIG_EXCLUDE_EXTRAS = [
   'img/company',
   'live/owner.enc.json',
+  'live/dashboard.js',
+  'live/dashboard.css',
+  'netlify.toml',
+  '.nojekyll',
   'vercel.json',
   'content/sponsors.json',
   'shop.html',

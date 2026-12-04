@@ -16,7 +16,8 @@
   var mood = hour < 5 || hour >= 21 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   if (dream) body.dataset.mood = mood;
 
-  var isEs = /(?:\?|&)lang=es(?:&|$)/.test(location.search);
+  var here = (location.pathname || "/").replace(/\/index\.html$/, "/") || "/";
+  var isEs = here === "/es" || here === "/es/" || here.indexOf("/es/") === 0 || /(?:\?|&)lang=es(?:&|$)/.test(location.search) || ((document.documentElement && document.documentElement.lang) || "").toLowerCase() === "es";
   var lines = isEs
     ? { morning: "Buenos días.", afternoon: "Buenas tardes.", evening: "Buenas tardes.", night: "Buenas noches." }
     : { morning: "Good morning.", afternoon: "Good afternoon.", evening: "Good evening.", night: "Good night." };
