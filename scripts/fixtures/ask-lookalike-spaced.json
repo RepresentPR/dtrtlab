@@ -1,0 +1,22 @@
+[
+  {"text": "d e a d l i n e p a g e", "expected": "none"},
+  {"text": "h a n g o u t p a g e", "expected": "none"},
+  {"text": "d i e t t i p s", "expected": "none"},
+  {"text": "the d e a d l i n e is Friday", "expected": "none"},
+  {"text": "show me the h a n g o u t page", "expected": "none"},
+  {"text": "d i n n e r plans for the office", "expected": "none"},
+  {"text": "g a r d e n path behind the lab", "expected": "none"},
+  {"text": "h a n d l e the form", "expected": "none"},
+  {"text": "r e a d i n g list for the week", "expected": "none"},
+  {"text": "p a g e about the map", "expected": "none"},
+  {"text": "d i a r y of the trip", "expected": "none"},
+  {"text": "h a n g e r for the coat", "expected": "none"},
+  {"text": "k i n d notes on the page", "expected": "none"},
+  {"text": "l i f e s i z e poster of the logo", "expected": "none"},
+  {"text": "e n d of the form", "expected": "none"},
+  {"text": "t a k e the map home", "expected": "none"},
+  {"text": "m y map of the office", "expected": "none"},
+  {"text": "a l l of the prices", "expected": "none"},
+  {"text": "p i l l o w on the chair", "expected": "none"},
+  {"text": "w a n t the free office map", "expected": "none"}
+]
