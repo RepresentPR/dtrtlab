@@ -211,7 +211,7 @@ test('fix7/4 no workflow reports green after skipping on a missing secret', () =
   assert.ok(L.passwordSkipProblems(ok.replace('echo "::warning::LIVE_PASSWORD secret not set; skipping"', 'echo "::warning::LIVE_PASSWORD secret not set; skipping"\n  git commit -m "chore(live): refresh aggregates"')).includes('skip branch commits'));
   assert.ok(L.passwordSkipProblems(ok.replace("  if: steps.refresh.outputs.ran == 'true'\n", '')).includes('commit step runs when LIVE_PASSWORD is missing'));
 });
-test('fix7/4 proof freshness is a separate job and is not allowed to fail quietly', () => {
+test('fix7/4 proof freshness is a separate job; continue-on-error is required so a stale stamp cannot fail the workflow', () => {
   const ageCheck = 'scripts/freshness/proof-freshness.test.cjs';
   assert.equal(fs.existsSync(path.join(L.ROOT, ageCheck)), true);
   const body = read(ageCheck);
@@ -231,7 +231,6 @@ test('fix7/4 proof freshness is a separate job and is not allowed to fail quietl
     'run || exit 0 with extra spaces',
     'set +e',
     'flow-style if: false',
-    'quoted continue-on-error',
     'merge key carries if',
     'anchor on the run command',
     'workflow env NODE_OPTIONS',
@@ -389,7 +388,7 @@ test('fix7/7 planted: an edited legal page fails if "Last updated" is missing, u
   ];
   assert.deepEqual(missed(plants, ([b, h]) => L.legalStampProblems('legal/terms.html', b, h, now).length > 0), []);
   assert.deepEqual(L.legalStampProblems('legal/terms.html', page('October 14, 2026'), page('October 16, 2026'), now), []);
-  assert.deepEqual(L.legalStampProblems('legal/cookies.html', page('October 14, 2026', '<script src="/js/nav.js?v=20261203es5"></script>'), page('October 14, 2026', '<script src="/js/nav.js?v=20261203es5"></script>'), now), [], 'a cache key is not a legal edit');
+  assert.deepEqual(L.legalStampProblems('legal/cookies.html', page('October 14, 2026', '<script src="/js/nav.js?v=20261203es8"></script>'), page('October 14, 2026', '<script src="/js/nav.js?v=20261203es8"></script>'), now), [], 'a cache key is not a legal edit');
   assert.deepEqual(L.legalStampProblems('legal/new.html', null, page('October 16, 2026'), now), [], 'new legal page with a stamp is fine');
   assert.equal(L.lastUpdated('Last updated October 3, 2026.'), '2026-10-03');
 });

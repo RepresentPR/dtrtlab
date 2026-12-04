@@ -6,7 +6,7 @@
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
   var SITE = 'https://dtrtlab.com';
-  var HOSTS = new Set(['dtrtlab.com', 'www.dtrtlab.com', 'youtube.com', 'www.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'twitch.tv', 'www.twitch.tv', 'clips.twitch.tv', 'x.com', 'www.x.com', 'faceit.com', 'www.faceit.com']);
+  var HOSTS = new Set(['dtrtlab.com', 'www.dtrtlab.com', 'youtube.com', 'www.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'x.com', 'www.x.com', 'faceit.com', 'www.faceit.com']);
   function safeUrl(input) {
     if (typeof input !== 'string' || !input.trim()) return null;
     try {

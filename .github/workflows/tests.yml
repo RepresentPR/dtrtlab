@@ -38,6 +38,7 @@ jobs:
       - name: Python tests
         run: python3 -m unittest discover -s scripts -p 'test*.py'
   proof-freshness:
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

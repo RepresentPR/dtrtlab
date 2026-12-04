@@ -1,5 +1,5 @@
 (function () {
-  var ASSET_V = "20261127h8";
+  var ASSET_V = "20261203es6";
   var here = (location.pathname || "").toLowerCase();
   var parts = here.replace(/\\/g, "/").split("/").filter(Boolean);
   if (parts.length && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) parts.pop();
@@ -316,9 +316,14 @@
   }
 
   function external(url, inner, extra) {
+    var href = escapeHtml(url);
+    var isSite = String(url || "").charAt(0) === "/" && String(url || "").charAt(1) !== "/";
+    if (isSite) {
+      return "<a href=\"" + href + "\"" + (extra || "") + ">" + inner + "</a>";
+    }
     return (
       '<a href="' +
-      escapeHtml(url) +
+      href +
       '" rel="me noopener noreferrer" target="_blank"' +
       (extra || "") +
       ">" +
@@ -327,7 +332,7 @@
     );
   }
 
-  var SHOW = ["instagram", "x", "tiktok", "youtube", "twitch"];
+  var SHOW = ["instagram", "website", "x", "tiktok", "youtube"];
 
   function shown() {
     var byId = {};
@@ -346,7 +351,7 @@
         if (kind === "nav" || kind === "menu") {
           var name = label + (handle ? ", " + handle : "");
           if (item.unverified) name += ", handle not confirmed";
-          var main = item.id === "instagram" || item.id === "x" ? ' class="social-main"' : "";
+          var main = item.id === "instagram" || item.id === "website" ? ' class="social-main"' : "";
           return external(item.url, svg, main + ' aria-label="' + name + '"');
         }
         if (kind === "hero") {
@@ -368,7 +373,7 @@
           );
         }
         var flag = item.unverified ? " (unconfirmed)" : "";
-        var mainClass = item.id === "instagram" || item.id === "x" ? ' class="social-main"' : "";
+        var mainClass = item.id === "instagram" || item.id === "website" ? ' class="social-main"' : "";
         return external(item.url, label + flag, mainClass);
       })
       .join("");
@@ -380,14 +385,16 @@
   }
 
   function applySocials() {
+    document.querySelectorAll("nav.site-socials").forEach(function (el) {
+      if (!el.getAttribute("data-social-slot")) el.setAttribute("data-social-slot", "footer");
+    });
     document.querySelectorAll("[data-social-slot]").forEach(renderSlot);
     document.querySelectorAll("[data-social-href]").forEach(function (el) {
       var item = network(el.getAttribute("data-social-href"));
       if (item && item.url) el.href = item.url;
     });
-    var twitch = network("twitch");
     document.querySelectorAll("[data-schedule-link]").forEach(function (el) {
-      if (twitch && twitch.url) el.href = twitch.url.replace(/\/$/, "") + "/schedule";
+      el.removeAttribute("href");
     });
   }
 
@@ -503,7 +510,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261203es4").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261203es8").catch(function () {});
     });
   }
 })();

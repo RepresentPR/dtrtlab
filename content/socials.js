@@ -1,19 +1,7 @@
-/* Canonical socials for DTRT Lab + DTRTC + career.
-   One file feeds footer strips, nav icons, Find me page, and optional stream rail.
-   Add a network below — no build step.
-*/
 window.DTRT_SOCIALS = {
-  updated: "2026-10-13",
+  updated: "2026-12-03",
   hub: "/links/",
   networks: [
-    {
-      id: "x",
-      label: "X",
-      handle: "@DTRTLab",
-      url: "https://x.com/DTRTLab",
-      surface: "lab",
-      enabled: true
-    },
     {
       id: "instagram",
       label: "Instagram",
@@ -23,10 +11,18 @@ window.DTRT_SOCIALS = {
       enabled: true
     },
     {
-      id: "youtube",
-      label: "YouTube",
-      handle: "@DTRTLabYT",
-      url: "https://www.youtube.com/@DTRTLabYT",
+      id: "website",
+      label: "Website",
+      handle: "dtrtlab.com",
+      url: "/",
+      surface: "lab",
+      enabled: true
+    },
+    {
+      id: "x",
+      label: "X",
+      handle: "@DTRTLab",
+      url: "https://x.com/DTRTLab",
       surface: "lab",
       enabled: true
     },
@@ -39,19 +35,11 @@ window.DTRT_SOCIALS = {
       enabled: true
     },
     {
-      id: "twitch",
-      label: "Twitch",
-      handle: "dtrtc",
-      url: "https://www.twitch.tv/dtrtc",
-      surface: "stream",
-      enabled: true
-    },
-    {
-      id: "kick",
-      label: "Kick",
-      handle: "movebro",
-      url: "https://kick.com/movebro",
-      surface: "stream",
+      id: "youtube",
+      label: "YouTube",
+      handle: "@DTRTLabYT",
+      url: "https://www.youtube.com/@DTRTLabYT",
+      surface: "lab",
       enabled: true
     },
     {

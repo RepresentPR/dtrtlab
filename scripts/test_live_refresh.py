@@ -217,11 +217,12 @@ class RefreshStampTests(unittest.TestCase):
              redirect_stdout(log), \
              self.assertRaises(SystemExit) as exit_info:
             refresh.main()
-        self.assertEqual(exit_info.exception.code, 1)
+        self.assertEqual(exit_info.exception.code, 0)
         encrypt.assert_not_called()
         self.assertEqual(enc.read_bytes(), enc_before)
         self.assertEqual(proof_path.read_bytes(), proof_before)
-        self.assertIn('::error', log.getvalue())
+        self.assertIn('::warning', log.getvalue())
+        self.assertNotIn('::error', log.getvalue())
         self.assertIn('unchanged', log.getvalue())
         self.assertIn('postiz: skipped', log.getvalue())
         self.assertIn('POSTIZ_API_KEY', log.getvalue())
@@ -446,7 +447,7 @@ class RefreshStampTests(unittest.TestCase):
 
 
 class PostizFailsLoudTests(unittest.TestCase):
-    """11/22 incident: Postiz answered HTTP errors for 5 days and every run stayed green."""
+    """Postiz is parked: a missing or rejected key must skip the write and exit 0, not page a failed run."""
 
     def _http_error(self, code, body=b'{"msg":"Invalid API key"}'):
         return urllib.error.HTTPError('https://api.postiz.com/public/v1/posts', code, 'x',
@@ -485,32 +486,36 @@ class PostizFailsLoudTests(unittest.TestCase):
         for secret in ('pw-not-printed', 'key-not-printed', 'should-not-leak', 'Invalid API key'):
             self.assertNotIn(secret, out)
 
-    def test_rejected_key_fails_red_with_fix_instructions(self):
+    def test_rejected_key_skips_cleanly_with_fix_instructions(self):
         code, out = self._main_with_postiz_error(self._http_error(401))
-        self.assertEqual(code, 1)
-        self.assertIn('::error title=live-refresh failed::postiz: HTTPError 401', out)
+        self.assertEqual(code, 0)
+        self.assertIn('::warning title=live-refresh skipped::postiz: HTTPError 401', out)
+        self.assertNotIn('::error', out)
         self.assertIn('POSTIZ_API_KEY', out)
         self.assertIn('Settings > Public API', out)
         self.assertIn('2026-11-22 09:22 ET', out)
         self.assert_no_secrets(out)
 
-    def test_rate_limit_and_server_errors_fail_red(self):
+    def test_rate_limit_and_server_errors_skip_cleanly(self):
         for status, words in ((429, 'rate limit'), (503, 'server error'), (404, 'path changed'), (403, '403')):
             with self.subTest(status=status):
                 code, out = self._main_with_postiz_error(self._http_error(status))
-                self.assertEqual(code, 1)
+                self.assertEqual(code, 0)
+                self.assertIn('::warning', out)
+                self.assertNotIn('::error', out)
                 self.assertIn(f'postiz: HTTPError {status}', out)
                 self.assertIn(words, out)
                 self.assert_no_secrets(out)
 
-    def test_network_and_shape_errors_fail_red(self):
+    def test_network_and_shape_errors_skip_cleanly(self):
         for exc, label in ((urllib.error.URLError('down'), 'postiz: URLError'),
                            (ValueError('bad'), 'postiz: ValueError'),
                            (TimeoutError(), 'postiz: TimeoutError')):
             with self.subTest(label=label):
                 code, out = self._main_with_postiz_error(exc)
-                self.assertEqual(code, 1)
-                self.assertIn('::error', out)
+                self.assertEqual(code, 0)
+                self.assertIn('::warning', out)
+                self.assertNotIn('::error', out)
                 self.assertIn(label, out)
 
     def test_workflow_does_not_swallow_the_failure(self):

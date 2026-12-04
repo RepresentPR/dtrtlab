@@ -23,22 +23,20 @@
   "social": {
     "x": "https://x.com/DTRTLab",
     "instagram": "https://www.instagram.com/dtrt.xyng/",
-    "twitch": "https://www.twitch.tv/dtrtc",
     "youtube": "https://www.youtube.com/@DTRTLabYT",
     "tiktok": "https://www.tiktok.com/@iananthonyfc",
-    "kick": "https://kick.com/movebro",
     "linkedin": "https://www.linkedin.com/in/ian-ferraro-578784419/",
     "github": "https://github.com/RepresentPR",
     "findMe": "https://dtrtlab.com/links/",
-    "kofi": ""
+    "kofi": "",
+    "website": "https://dtrtlab.com/"
   },
   "sameAs": [
-    "https://x.com/DTRTLab",
     "https://www.instagram.com/dtrt.xyng/",
+    "https://dtrtlab.com/",
+    "https://x.com/DTRTLab",
     "https://www.youtube.com/@DTRTLabYT",
-    "https://www.twitch.tv/dtrtc",
     "https://www.tiktok.com/@iananthonyfc",
-    "https://kick.com/movebro",
     "https://www.linkedin.com/in/ian-ferraro-578784419/",
     "https://github.com/RepresentPR"
   ],
