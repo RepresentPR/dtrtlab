@@ -26,9 +26,9 @@ const GONE = new Set(['/__key', '/__mood', '/__logout', '/__bids', '/__bids/', '
   '/js/home-lang.js', '/js/find-me.js', '/js/stats.js', '/js/mercado-allowlist.js']);
 const DEPLOY_ETAG = '"667867f8b51c7761149b1ec4152c3156cbb1fe8ae63f2d308255886eb04fac14"';
 const DEPLOY_LM = 'Fri, 04 Dec 2026 05:13:24 GMT';
-const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-2rf/f4hhDxcyw9GUi8HyQjzvmqIi6twz9uyrtBL5uJc=' 'sha256-7k8/8IgkNAH1fctPbw2KrDNWoJRSLTYBk68FBv+MtDc=' 'sha256-9Vmae0Lhb+9UiBMIrlCOwJA9lI+0LSGy1TmoKgJbKP0=' 'sha256-FH0tudtouwRT69HwoxkaV1hHDMI4Gf9A8RpbjCs4lMU=' 'sha256-K1w/32AAMtBHgIpfFWqeWdvOD52wLEpIDrjWXQXS+LI=' 'sha256-KaFJzJhKgQGCxL8Kst7jn2G0oQJC0xvzo7t4Cvkmh7Y=' 'sha256-QuxAI04nUotCGrcO7N4vJLT5recLukQMLiLJ5CgcPmc=' 'sha256-So12Qq7JVq5FLXtj221731/BDoQMADzTMpyjKkHxJdA=' 'sha256-Sow073Va29sSrTIA4I3njlys9YUFyMyQw+0YL3rfoiE=' 'sha256-WkbkgFlUdY1oXuug1gLwjvcNdJQ3JFEWVNBxKUlEIc4=' 'sha256-duy948QgcdRwtr9oZlr/zpDTE4RwK8GzYwwl5PbPFVw=' 'sha256-u+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://gc.zgo.at https://dtrtlab.goatcounter.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://gc.zgo.at https://dtrtlab.goatcounter.com; frame-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-9BUuuyZOhl2kghF/af/cZBj45vNwFXk6E+BM1VXF3t8=' 'sha256-XuBXzoq5I+9SzMvon1ZofmNd6VPX1bfaTgx1TQOBCZE=' 'sha256-2rf/f4hhDxcyw9GUi8HyQjzvmqIi6twz9uyrtBL5uJc=' 'sha256-9Vmae0Lhb+9UiBMIrlCOwJA9lI+0LSGy1TmoKgJbKP0=' 'sha256-72n6hdg8VIHPjGuddzpWH17SbNj7osTYCETkFXmSxqk=' 'sha256-WkbkgFlUdY1oXuug1gLwjvcNdJQ3JFEWVNBxKUlEIc4=' 'sha256-//1M81EQv/CoztBmBXJ+n1FMJ7OqqGKT9H36NScyuM0=' 'sha256-54l99VKZtxEpoRxxuwlXNUNDxvFvjGmYj6xZK0IXyPo=' 'sha256-u+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk=' 'sha256-QuxAI04nUotCGrcO7N4vJLT5recLukQMLiLJ5CgcPmc=' 'sha256-Sow073Va29sSrTIA4I3njlys9YUFyMyQw+0YL3rfoiE=' 'sha256-So12Qq7JVq5FLXtj221731/BDoQMADzTMpyjKkHxJdA=' 'sha256-hGctBPg3A0JHwBCS7V/ANowvSHBP6Zbtqr1STOAWLkQ=' 'sha256-KaFJzJhKgQGCxL8Kst7jn2G0oQJC0xvzo7t4Cvkmh7Y=' 'sha256-D95PAJhiQ25basStNuY/KKd+fFKv8c9+Fap/6AwG33E=' 'sha256-FH0tudtouwRT69HwoxkaV1hHDMI4Gf9A8RpbjCs4lMU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://gc.zgo.at https://dtrtlab.goatcounter.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://gc.zgo.at https://dtrtlab.goatcounter.com; frame-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
 const CRISIS_INNER = 'If you\'re thinking about suicide or in crisis: <a href="tel:988">call</a> or <a href="sms:988">text 988</a> (US) · Si estás en crisis: llama o textea al <a href="tel:988">988</a> · <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a> (outside US)';
-const CRISIS_ROOT = '<link rel="stylesheet" href="/css/crisis-line.css?v=20261127r8d"><div id="dtrt-crisis-root" role="note"><p class="site-crisis dtrt-crisis-line">' + CRISIS_INNER + '</p></div><script src="/js/crisis-line.js?v=20261127r8d"></script>';
+const CRISIS_ROOT = '<link rel="stylesheet" href="/css/crisis-line.css?v=20261204h13"><div id="dtrt-crisis-root" role="note"><p class="site-crisis dtrt-crisis-line">' + CRISIS_INNER + '</p></div><script src="/js/crisis-line.js?v=20261204h13"></script>';
 
 
 // ---- auction (AUCTION-R1) ----
@@ -127,6 +127,9 @@ function json(obj, status = 200) {
 }
 function plain(status, text, extra = {}) {
   return new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Strict-Transport-Security': 'max-age=31536000', ...extra } });
+}
+function isLiveEncJson(p) {
+  return /^\/(es\/)?live\/[^/]+\.enc\.json$/i.test(p);
 }
 
 async function readBody(request) {
@@ -259,6 +262,8 @@ function withVisitorRewrites(html) {
   out = out.replace(/mercado\.css\?v=20261127h6/g, 'mercado.css?v=20261127h8');
   out = out.replace(/crisis-line\.(js|css)\?v=20261127h5/g, 'crisis-line.$1?v=20261127h8');
   out = out.replace(/crisis-line\.(js|css)\?v=20261127h8/g, 'crisis-line.$1?v=20261127r8d');
+  out = out.replace(/crisis-line\.css\?v=[^"'&\s>]+/g, 'crisis-line.css?v=20261204h13');
+  out = out.replace(/crisis-line\.js\?v=[^"'&\s>]+/g, 'crisis-line.js?v=20261204h13');
   out = out.replace(/href\s*=\s*(["'])\/partners\.html\1/gi, 'href="/mercado/"');
   out = out.replace(/href\s*=\s*(["'])\/partners\/?\1/gi, 'href="/mercado/"');
   out = out.replace(/href\s*=\s*(["'])\/partner\/?\1/gi, 'href="/mercado/"');
@@ -547,7 +552,8 @@ export default {
       '/img/brand/og-theme-a.png'
     ]);
     if (DMV_GONE.has(lower)) return plain(404, 'Not found');
-    // /live/owner.enc.json is fetched by /live/dashboard.js on /live/. Do not 404 it.
+    // Retired live owner ciphertext: 404 no-store so Pages asset preservation cannot serve a stale copy.
+    if (isLiveEncJson(lower) || isLiveEncJson(raw)) return plain(404, 'Not found');
     if (lower === '/vercel.json' || lower === '/content/sponsors.json' || /\.es\.html$/.test(lower)) {
       return plain(404, 'Not found');
     }

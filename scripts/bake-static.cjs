@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OG_IMG = 'https://dtrtlab.com/img/brand/og-mercado.png';
 const OG_ALT = 'DTRT LAB / Do the right thing.';
 const CRISIS_INNER = 'If you\'re thinking about suicide or in crisis: <a href="tel:988">call</a> or <a href="sms:988">text 988</a> (US) · Si estás en crisis: llama o textea al <a href="tel:988">988</a> · <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a> (outside US)';
-const CRISIS_ROOT = '<link rel="stylesheet" href="/css/crisis-line.css?v=20261127r8d"><div id="dtrt-crisis-root" role="note"><p class="site-crisis dtrt-crisis-line">' + CRISIS_INNER + '</p></div><script src="/js/crisis-line.js?v=20261127r8d"></script>';
+const CRISIS_ROOT = '<link rel="stylesheet" href="/css/crisis-line.css?v=20261204h13"><div id="dtrt-crisis-root" role="note"><p class="site-crisis dtrt-crisis-line">' + CRISIS_INNER + '</p></div><script src="/js/crisis-line.js?v=20261204h13"></script>';
 const NAV_V = '20261204es2';
 
 // Tiny ?lang=es → /es/... redirect. CSP-hashed. Keep this string stable.
@@ -42,24 +42,30 @@ const LIVE_PUBLIC_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DTRT Lab</title>
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dtrtlab.goatcounter.com https://gc.zgo.at; font-src 'self'; form-action 'self'">
   <meta name="description" content="Public Lab results live at /lab.html.">
   <link rel="canonical" href="https://dtrtlab.com/lab.html">
   ${ICON_LINKS}
+  <link rel="stylesheet" href="/css/fonts.css?v=20261010n">
+  <link rel="stylesheet" href="/css/lab.css?v=20261204csp2">
+  <link rel="stylesheet" href="/css/adapt.css?v=${NAV_V}">
+  <link rel="stylesheet" href="/css/identity.css?v=20261010n">
+  <link rel="stylesheet" href="/css/company-theme.css?v=phase2">
   <link rel="stylesheet" href="/css/socials.css?v=20261115-socials3">
   <script>if(location.hash&&location.hash.length>1)location.replace("/lab.html"+location.hash);</script>
 </head>
 <body>
-  <header id="site-nav"></header>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="site-nav"></header>
   <main id="main">
     <h1>DTRT Lab</h1>
     <p>Public results moved to <a href="/lab.html#public-results">Lab / Hobby</a>.</p>
   </main>
   <footer id="site-foot"></footer>
-  <script defer src="/js/nav.js?v=20261204es2"></script>
+  <script defer src="/js/nav.js?v=${NAV_V}"></script>
 </body>
 </html>
 `;
@@ -123,6 +129,8 @@ function withVisitorRewrites(html) {
   out = out.replace(/<a\b[^>]*href=["']https?:\/\/(?:www\.)?(?:kick\.com|twitch\.tv|clips\.twitch\.tv|player\.twitch\.tv)[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, '');
   out = out.replace(/crisis-line\.(js|css)\?v=20261127h5/g, 'crisis-line.$1?v=20261127h8');
   out = out.replace(/crisis-line\.(js|css)\?v=20261127h8/g, 'crisis-line.$1?v=20261127r8d');
+  out = out.replace(/crisis-line\.css\?v=[^"'&\s>]+/g, 'crisis-line.css?v=20261204h13');
+  out = out.replace(/crisis-line\.js\?v=[^"'&\s>]+/g, 'crisis-line.js?v=20261204h13');
   out = out.replace(/href\s*=\s*(["'])\/partners\.html\1/gi, 'href="/mercado/"');
   out = out.replace(/href\s*=\s*(["'])\/partners\/?\1/gi, 'href="/mercado/"');
   out = out.replace(/href\s*=\s*(["'])\/partner\/?\1/gi, 'href="/mercado/"');
@@ -501,7 +509,15 @@ function addHashesToMetaCsp(html, hashes) {
 }
 
 function readWorkerCsp(root) {
-  const src = fs.readFileSync(path.join(root, 'cloudflare/_worker.js'), 'utf8');
+  const candidates = [
+    path.join(root, 'cloudflare/_worker.js'),
+    path.join(root, '_worker.js')
+  ];
+  let src = null;
+  for (const f of candidates) {
+    if (fs.existsSync(f)) { src = fs.readFileSync(f, 'utf8'); break; }
+  }
+  if (src == null) throw new Error('could not find worker at ' + candidates.join(' or '));
   const m = src.match(/const CSP = "([^"]+)"/);
   if (!m) throw new Error('could not read worker CSP');
   return m[1].replace(/\\"/g, '"');
@@ -585,7 +601,7 @@ function auditCsp(csp, label) {
   return { ok: errors.length === 0, errors };
 }
 
-function rebuildScriptSrc(value, extraHashes) {
+function rebuildScriptSrc(value, extraHashes, opts) {
   const seen = new Set();
   const tokens = [];
   function add(tok) {
@@ -599,13 +615,15 @@ function rebuildScriptSrc(value, extraHashes) {
   for (const k of keywords) add(k);
   const hosts = String(value || '').match(/https?:\/\/[^\s'"]+/gi) || [];
   for (const h of hosts) add(h);
-  const hashes = String(value || '').match(SHA256_RE) || [];
-  for (const h of hashes) add("'" + h + "'");
+  if (!(opts && opts.onlyCollectedHashes)) {
+    const hashes = String(value || '').match(SHA256_RE) || [];
+    for (const h of hashes) add("'" + h + "'");
+  }
   for (const h of extraHashes || []) add(quoteHash(h));
   return tokens.join(' ');
 }
 
-function normalizeCsp(csp, extraHashes) {
+function normalizeCsp(csp, extraHashes, opts) {
   let raw = String(csp || '').trim();
   if (!/\bscript-src\b/i.test(raw)) raw += "; script-src 'self'";
   const directives = [];
@@ -613,24 +631,41 @@ function normalizeCsp(csp, extraHashes) {
   const starts = [];
   let m;
   while ((m = re.exec(raw))) starts.push({ name: m[2], start: m.index + m[1].length, nameAt: m.index + m[1].length });
-  if (!starts.length) return 'script-src ' + rebuildScriptSrc('', extraHashes);
+  if (!starts.length) return 'script-src ' + rebuildScriptSrc('', extraHashes, opts);
   for (let i = 0; i < starts.length; i++) {
     const from = starts[i].start;
     const to = i + 1 < starts.length ? starts[i + 1].start : raw.length;
     let chunk = raw.slice(from, to).replace(/;+\s*$/, '').trim();
     const name = starts[i].name;
     const value = chunk.slice(name.length).trim();
-    if (/^script-src$/i.test(name)) directives.push('script-src ' + rebuildScriptSrc(value, extraHashes));
+    if (/^script-src$/i.test(name)) directives.push('script-src ' + rebuildScriptSrc(value, extraHashes, opts));
     else directives.push(name + (value ? ' ' + value : ''));
   }
   if (!directives.some((d) => /^script-src\b/i.test(d))) {
-    directives.push('script-src ' + rebuildScriptSrc('', extraHashes));
+    directives.push('script-src ' + rebuildScriptSrc('', extraHashes, opts));
   }
   return directives.join('; ');
 }
 
 function mergeCsp(base, hashes) {
-  return normalizeCsp(base, hashes);
+  // Keep only hashes collected from actual inline scripts so stale worker
+  // hashes (for example a retired showcase body) cannot linger in _headers
+  // or the worker CSP.
+  return normalizeCsp(base, hashes, { onlyCollectedHashes: true });
+}
+
+function writeWorkerCsp(file, csp) {
+  const src = fs.readFileSync(file, 'utf8');
+  if (!/const CSP = "/.test(src)) throw new Error('could not find worker const CSP in ' + file);
+  const escaped = String(csp).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  fs.writeFileSync(file, src.replace(/const CSP = "[^"]*"/, 'const CSP = "' + escaped + '"'));
+}
+
+function cspFromHeadersFile(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const m = text.match(/Content-Security-Policy:\s*(.+)/i);
+  if (!m) throw new Error('could not read Content-Security-Policy from ' + file);
+  return m[1].trim();
 }
 
 function writeHeaders(dest, csp, preview) {
@@ -769,6 +804,8 @@ function bake(dest, root, opts) {
   }
   const csp = mergeCsp(readWorkerCsp(root), [...hashes]);
   writeHeaders(dest, csp, preview);
+  const destWorker = path.join(dest, '_worker.js');
+  if (fs.existsSync(destWorker)) writeWorkerCsp(destWorker, csp);
   dropUnpublishedArtifacts(dest);
 
   const leaked = blockedServedIn(dest);
@@ -794,6 +831,8 @@ module.exports = {
   auditCsp,
   normalizeCsp,
   mergeCsp,
+  writeWorkerCsp,
+  cspFromHeadersFile,
   readWorkerCsp,
   esPathOf,
   enPathOf,
