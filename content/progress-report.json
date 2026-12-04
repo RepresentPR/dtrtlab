@@ -26,7 +26,7 @@
       "concurrent_viewers": 3,
       "scope": "Momentary public player reading; not cumulative audience gained."
     },
-    "note": "Saved tracked short-post views remain 6,864 at 3:37 AM ET; no newer source reading for about 68 minutes. The prior +1,224 describes the 1:52–3:37 AM ET interval, not a new 20-minute gain. Lab File 002's public watch counter remained 0 at 4:45 AM ET; Twitch showed 3 concurrent viewers at that moment. These separate point-in-time counts do not establish growth or audience attribution.",
+    "note": "Saved tracked short-post views remain 6,864 at 3:37 AM ET; no newer source reading for about 68 minutes. The prior +1,224 describes the 1:52–3:37 AM ET interval, not a new 20-minute gain. Lab File 002's public watch counter remained 0 at 4:45 AM ET. These point-in-time counts do not establish growth or audience attribution.",
     "source_status": "unchanged saved audience snapshot since 2026-10-09T03:37:53-04:00",
     "source_age_minutes_at_report": 68
   },

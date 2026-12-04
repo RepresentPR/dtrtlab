@@ -334,6 +334,19 @@
 
   var SHOW = ["instagram", "website", "x", "tiktok", "youtube"];
 
+  function websiteCopy(item, forAria) {
+    var es = (document.documentElement.lang || "").toLowerCase() === "es";
+    if (item && item.id === "website") {
+      return es ? "Sitio web" : (item.handle || "dtrtlab.com");
+    }
+    if (forAria) {
+      var label = item.label || "";
+      var handle = item.handle ? escapeHtml(item.handle) : "";
+      return label + (handle ? ", " + handle : "");
+    }
+    return item.label || "";
+  }
+
   function shown() {
     var byId = {};
     networks().forEach(function (item) { byId[item.id] = item; });
@@ -349,13 +362,13 @@
         var handle = item.handle ? escapeHtml(item.handle) : "";
         var svg = icon(item.id);
         if (kind === "nav" || kind === "menu") {
-          var name = label + (handle ? ", " + handle : "");
+          var name = item.id === "website" ? websiteCopy(item, true) : (label + (handle ? ", " + handle : ""));
           if (item.unverified) name += ", handle not confirmed";
           var main = item.id === "instagram" || item.id === "website" ? ' class="social-main"' : "";
           return external(item.url, svg, main + ' aria-label="' + name + '"');
         }
         if (kind === "hero") {
-          return external(item.url, svg + "<span>" + label + "</span>", ' class="hero-social"');
+          return external(item.url, svg + "<span>" + (item.id === "website" ? websiteCopy(item) : label) + "</span>", ' class="hero-social"');
         }
         if (kind === "find") {
           var note = item.unverified
@@ -365,7 +378,7 @@
             item.url,
             svg +
               '<span class="find-label">' +
-              label +
+              (item.id === "website" ? websiteCopy(item) : label) +
               "</span>" +
               (handle ? '<span class="find-handle">' + handle + "</span>" : "") +
               note,
@@ -374,7 +387,7 @@
         }
         var flag = item.unverified ? " (unconfirmed)" : "";
         var mainClass = item.id === "instagram" || item.id === "website" ? ' class="social-main"' : "";
-        return external(item.url, label + flag, mainClass);
+        return external(item.url, (item.id === "website" ? websiteCopy(item) : label) + flag, mainClass);
       })
       .join("");
     el.innerHTML = htmlOut;
@@ -510,7 +523,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261203es8").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261203es9").catch(function () {});
     });
   }
 })();
