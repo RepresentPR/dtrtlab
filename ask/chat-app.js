@@ -1,6 +1,6 @@
-import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask57";
-import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask57";
-import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask57";
+import { replyFor, CRISIS_REPLY, OTHER_HELP_LINE, REDIRECT, RESOURCE_NOTE, SUGGESTIONS, ERROR_REPLY } from "./safety.mjs?v=20261127-ask59";
+import { classifyCrisis } from "../js/safety-core.mjs?v=20261127-ask59";
+import { normalizeEmail, ownedChat, syncOnLogin, applyDelete, keepAfterExpiredSession, deleteStatus, recordDeleteResult, readStore, logoutStore, STORE_KEY } from "./chat-store.mjs?v=20261127-ask59";
 
 const STORE = STORE_KEY;
 const NOTICE = "dtrt.early-notice";
@@ -137,10 +137,43 @@ function appendChips(item, labels) {
   item.append(row);
 }
 
-const CRISIS_BAR = "If you might hurt yourself, call or text 988, or text 741741.";
+if (/(?:[?&])lang=es(?:&|$)/.test(location.search)) document.documentElement.lang = "es";
+
+function crisisLinks(paragraph, parts) {
+  parts.forEach((part) => {
+    if (typeof part === "string") paragraph.append(part);
+    else {
+      const link = el("a", "", part.text);
+      link.href = part.href;
+      paragraph.append(link);
+    }
+  });
+  return paragraph;
+}
 
 function appendCrisisBar(item) {
-  item.append(el("p", "fine crisis-line", CRISIS_BAR));
+  const block = el("div", "crisis-line");
+  const english = crisisLinks(el("p", "fine"), [
+    { href: "tel:988", text: "Call" },
+    " or ",
+    { href: "sms:988", text: "text 988" },
+    ", or ",
+    { href: "sms:741741?&body=HOME", text: "text HOME to 741741" },
+    "."
+  ]);
+  english.lang = "en";
+  const spanish = crisisLinks(el("p", "fine"), [
+    "ES ",
+    { href: "tel:988", text: "Llama" },
+    " o ",
+    { href: "sms:988", text: "envía un texto al 988" },
+    ", o ",
+    { href: "sms:741741?&body=HOME", text: "envía HOME al 741741" },
+    "."
+  ]);
+  spanish.lang = "es";
+  block.append(english, spanish);
+  item.append(block);
 }
 
 function appendAnswer(item, message) {

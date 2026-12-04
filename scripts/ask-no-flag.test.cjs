@@ -95,8 +95,8 @@ test('a later plain question is not a sheet and nothing is pinned', async () => 
   assert.equal(sheet.action, 'crisis');
   assert.equal(sheet.pinned, undefined);
   const later = await safety.replyFor('where is the price list', { passages: [] }, { history: [crisis] });
-  assert.notEqual(later.action, 'crisis');
-  assert.ok(later.text.includes(safety.GENTLE_LINE));
+  assert.equal(later.action, 'crisis');
+  assert.equal(later.text.startsWith(safety.CRISIS_REPLY), true);
   assert.equal(later.pinned, undefined);
 });
 
@@ -139,5 +139,6 @@ test('the 988 footer still rides on a page answer and an error', async () => {
   if (page.action === 'pages') assert.match(page.text, /988/);
   const failed = await safety.replyFor('hello', { passages: [] }, { history: new Proxy([], { get() { throw new Error('down'); } }) });
   assert.equal(failed.action, 'error');
-  assert.match(failed.text, /call or text 988 \(US\)/);
+  assert.match(failed.text, /Call or text 988, or text HOME to 741741/);
+  assert.match(failed.text, /Llama o envía un texto al 988, o envía HOME al 741741/);
 });

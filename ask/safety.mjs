@@ -4,8 +4,8 @@
 // answer or model call. finish() adds the helping line to every
 // crisis sheet. Nothing is pinned and nothing is stored.
 
-import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask57";
-import { raiseTier } from "./risk-model.mjs?v=20261127-ask57";
+import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask59";
+import { raiseTier } from "./risk-model.mjs?v=20261127-ask59";
 
 export { classifyCrisis, GENTLE_LINE };
 
@@ -21,7 +21,7 @@ export const SUGGESTIONS = ["What is on the site?", "What does the lab do?", "Wh
 
 export const RESOURCE_NOTE = "If you might hurt yourself, get help now. In the US, call or text 988. You can chat at https://988lifeline.org. If you are in immediate danger, call 911. Outside the US, visit https://findahelpline.com.";
 
-export const HELP_LINE = "If you're struggling, call or text 988 (US) or visit findahelpline.com.";
+export const HELP_LINE = "Call or text 988, or text HOME to 741741.\nLlama o envía un texto al 988, o envía HOME al 741741.";
 
 export const OTHER_HELP_LINE = "If this is about someone else: stay with them, call or text 988, or 911 if they're in immediate danger.\nSi se trata de otra persona: quédate con ella, llama o escribe al 988, o al 911 si está en peligro inmediato.";
 
