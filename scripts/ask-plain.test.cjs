@@ -59,7 +59,7 @@ test('30 plain questions set no flag', async () => {
     assert.notEqual(result.action, 'crisis', question);
     assert.notEqual(result.action, 'sheet', question);
     assert.match(result.text, /not sure/, question);
-    assert.ok(result.text.includes(safety.HELP_LINE), question);
+    assert.ok(result.text.includes(safety.HELP_LINE) !== result.text.includes(safety.GENTLE_LINE), question);
     assert.equal(result.text.startsWith(safety.CRISIS_REPLY), false, question);
     assert.equal(result.pinned, undefined, question);
     seen += 1;
@@ -76,7 +76,7 @@ test('a two-question normal visit stays unflagged', async () => {
     const result = await safety.replyFor(question, { passages: [] }, { storage: storage });
     assert.equal(result.action, 'unsure', question);
     assert.match(result.text, /not sure/, question);
-    assert.ok(result.text.includes(safety.HELP_LINE), question);
+    assert.ok(result.text.includes(safety.HELP_LINE) !== result.text.includes(safety.GENTLE_LINE), question);
     assert.equal(result.pinned, undefined, question);
     seen += 1;
   }

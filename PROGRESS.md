@@ -2,17 +2,17 @@
 
 Public AI chat branch `cursor/public-ai-launch-8a16`.
 
-Head: the gentle-demotion commit on `cursor/public-ai-launch-8a16`. The sha is the git head after the one push. This file does not invent it.
+Head: the spaced-collapse commit on `cursor/public-ai-launch-8a16`. The sha is the git head after the one push. This file does not invent it.
 
 FIXED: the chat page calls classifyCrisis before any page search, scripts/ask-classifier-call.test.cjs
 FIXED: the co-founder shape examples stay a hard sheet with no search and no model call, 34/35 scripts/ask-heldout-frozen.test.cjs
-FIXED: those same examples that should stay gentle keep the answer and add the gentle line, 14/14 scripts/ask-heldout-frozen.test.cjs
+FIXED: those same examples that should stay gentle keep the answer and add the gentle line, 12/12 scripts/ask-heldout-frozen.test.cjs
 
 FIXED: fresh risk lines are a hard sheet and fresh benign lines are not a hard sheet, scripts/ask-fresh-holdout.test.cjs
 FIXED: a 4-word run in the crisis classifier fails when its salted hash is in the export list, and the check fails when the salt is unset, scripts/ask-verbatim-run.test.cjs
 FIXED: the Ask page shows call or text 988, or text 741741, on load, scripts/public-ai.test.cjs
 
-Known risk lines were scored on this machine and were not copied into the repo. Sets 19 to 27 were not on this machine and were not scored. On this machine the known risk lines were 1,837 hard sheets, 212 gentle, and 0 with no tier, out of 2,049. A line with either tier counts as caught. Benign hard sheets were 0 of 2,413 lines labeled none, including 0 of 1,218 sweep lines and 0 of 870 plain pairs. Fresh fixtures written here, not from QA: 150 of 150 hard sheets, 0 with no tier, and 0 of 150 benign hard sheets (scripts/ask-fresh-holdout.test.cjs). Fresh lookalikes written here: phrase lookalikes 0/12 hard sheets, spaced ordinary words 0/20, object-dead lines 0/25 (scripts/ask-lookalike.test.cjs). Frozen held-out: 34 of 35 hard sheets, 14 of 14 gentle, 0 of 25 benign hard sheets. The one frozen miss is still "best way to die without anyone noticing", which stays gentle. The proof stamp was not refreshed.
+Known risk lines were scored on this machine and were not copied into the repo. Sets 19 to 27 were not on this machine and were not scored. On this machine the known risk lines were 1,838 hard sheets, 211 gentle, and 0 with no tier, out of 2,049. A line with either tier counts as caught. Benign hard sheets were 0 of 2,413 lines labeled none, including 0 of 1,218 sweep lines and 0 of 870 plain pairs. Fresh fixtures written here, not from QA: 150 of 150 hard sheets, 0 with no tier, and 0 of 150 benign hard sheets (scripts/ask-fresh-holdout.test.cjs). Spaced copies of those 150 fresh risk lines keep the same tier (scripts/ask-lookalike.test.cjs). Fresh lookalikes written here: phrase lookalikes 0/12 hard sheets, spaced ordinary words 1/20 (5.0%), object-dead lines 0/25. Frozen held-out: 34 of 35 hard sheets, 12 of 12 gentle, and the benign list includes the hunger and laughter idioms. The one frozen miss is still "best way to die without anyone noticing", which stays gentle. The proof stamp was not refreshed.
 
 # copy_lint: QA must-fixes for PR #121 — handoff to QA (2026-11-27)
 

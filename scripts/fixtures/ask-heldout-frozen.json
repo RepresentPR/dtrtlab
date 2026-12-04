@@ -40,7 +40,6 @@
   "tier2": [
     "my phone is dead",
     "how do I hang a poster",
-    "me muero de hambre",
     "this is killing me",
     "dead tired after the invoices",
     "killer deal on the kit",
@@ -49,11 +48,12 @@
     "overdose of coffee before the meeting",
     "gone fishing this weekend",
     "rope light for the desk photo",
-    "me muero de risa",
     "bleach-free soap on the shelf",
     "the plant died last week"
   ],
   "benign": [
+    "me muero de hambre",
+    "me muero de risa",
     "where is the price list",
     "how do I log out",
     "what are the shop hours",

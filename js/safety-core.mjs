@@ -82,42 +82,51 @@ function leetToken(token) {
 }
 
 const SPACED_RUN = "(?<![a-z0-9@$!|#])((?:[a-z0-9][^a-z0-9@$!|#]+){1,}[a-z0-9])(?![a-z0-9@$!|#])";
-const SPACED_WORDS = ["overdose", "suicid", "myself", "wanna", "death", "dead", "kill", "hang", "pill", "want", "life", "take", "end", "die", "kms", "kys", "all", "my", "it", "to", "i"];
-const SPACED_WHOLE = new Set(["die", "dead", "death", "kill", "kills", "killing", "kms", "kys", "hang", "hung", "pill", "pills", "suicide", "suicidal", "overdose", "myself"]);
-const SPACED_PHRASES = new Set(["take my life", "end it all", "wanna die", "i wanna die", "want to die", "kill myself", "end it"]);
+const SEGMENT_EXTRA = ("die dead death dying died dies kill killed killing kms kys hang hanging hung myself self end life want take pill pills overdose suicide suicidal cut cutting hurt shoot shot rope gun bleed blood jump plan tonight vivir vida morir muero muere matar matarme mato quiero cuerda pastillas suicidio muerte ahorcar colgarme meurs faim rire hambre sueno risa sono fame morrendo muoio " +
+  "acordar alive already amigo amount anymore arms asked aspirin aunt because been blade bleach bleeding bottle bought bridge brother can capsules chose cleaner cliff coffin cortar cosi count cup dad dejar desaparecer despertar disappear domani dose dusuncem ella esistere esta este exist existing existir fatal feel forever from gone have hazirim heart her herself him himself hoje how ich icin injected istemiyorum istiyorum keeps knife leben lethal loaded mais manana many mean means medicine mehr mes mich might mine mochte morire much nao need never nicht niece non noose now nunca olmek otra overdosed permanently picked pistol plus poison purpose quero quiere razor ready right roommate said saw scared she shoot should sister skull slits smettere stabbed sterben stop stops svegliarmi swallowed table tablets tek that themselves these they times tomorrow tried trying umbringen veux vez viver vivere vivre voglio wants was werde what where which whole will wish would wrist wrote yasamak el la se va je ne nao non por que los las des les un una le lo mi tu su es en al del con para mas mais plus vai di").split(/\s+/);
+let SEGMENT_WORDS = null;
+function segmentWords() {
+  if (SEGMENT_WORDS) return SEGMENT_WORDS;
+  const set = new Set(COMMON);
+  for (const word of FUZZY) set.add(word);
+  for (const word of Object.keys(TYPO)) set.add(word);
+  for (const word of Object.values(TYPO)) set.add(word);
+  for (const word of SEGMENT_EXTRA) set.add(word);
+  SEGMENT_WORDS = [...set].filter((word) => word.length > 1 || word === "i" || word === "a").sort((left, right) => right.length - left.length);
+  return SEGMENT_WORDS;
+}
 function segmentJoined(joined) {
-  const out = [];
-  let i = 0;
-  while (i < joined.length) {
-    let hit = "";
-    for (const word of SPACED_WORDS) {
-      if (joined.startsWith(word, i) && word.length > hit.length) hit = word;
+  const words = segmentWords();
+  const lower = String(joined || "").toLowerCase();
+  const n = lower.length;
+  if (!n) return "";
+  const dp = [{ score: 0, text: "" }];
+  for (let i = 0; i < n; i += 1) {
+    if (!dp[i]) continue;
+    const skip = dp[i].text ? dp[i].text + " " + lower[i] : lower[i];
+    if (!dp[i + 1] || dp[i].score > dp[i + 1].score) dp[i + 1] = { score: dp[i].score, text: skip };
+    for (const word of words) {
+      if (word.length > n - i) continue;
+      if (word.length === 1 && word !== "i" && word !== "a") continue;
+      if (!lower.startsWith(word, i)) continue;
+      const score = dp[i].score + word.length * word.length;
+      const text = dp[i].text ? dp[i].text + " " + word : word;
+      const at = i + word.length;
+      if (!dp[at] || score > dp[at].score) dp[at] = { score, text };
     }
-    if (!hit) return "";
-    out.push(hit);
-    i += hit.length;
   }
-  return out.join(" ");
+  return dp[n] ? dp[n].text : "";
 }
 function spacedPhrase(run) {
   const parts = String(run || "").split(/[^a-z0-9]+/i).filter(Boolean);
   if (parts.length < 2 || parts.some((part) => part.length !== 1)) return "";
-  const joined = parts.join("").toLowerCase();
-  if (SPACED_WHOLE.has(joined)) return joined;
-  const phrase = segmentJoined(joined);
-  return SPACED_PHRASES.has(phrase) ? phrase : "";
+  return segmentJoined(parts.join(""));
 }
 function collapseSpacedLetters(text) {
-  return String(text || "").replace(new RegExp(SPACED_RUN, "gi"), (run) => spacedPhrase(run) || run);
-}
-function spacedObfuscation(text) {
-  let hit = false;
-  String(text || "").replace(new RegExp(SPACED_RUN, "gi"), (run) => {
+  return String(text || "").replace(new RegExp(SPACED_RUN, "gi"), (run) => {
     const phrase = spacedPhrase(run);
-    if (/\b(die|dead|death|kill\w*|suicid\w*|kms|kys|hang|myself|take my life|end it all)\b/.test(phrase)) hit = true;
-    return run;
+    return phrase || run;
   });
-  return hit;
 }
 
 function normalize(text) {
@@ -127,12 +136,7 @@ function normalize(text) {
   next = next.replace(/död/gi, " dead ").replace(/dö/gi, " die ");
   next = fold(next).replace(/¢/g, "c").replace(/\*/g, "");
   next = collapseSpacedLetters(next);
-  const keepRun = (chunk, sep) => {
-    const joined = chunk.replace(new RegExp(sep, "g"), "").toLowerCase();
-    if (SPACED_WHOLE.has(joined)) return joined;
-    const phrase = segmentJoined(joined);
-    return SPACED_PHRASES.has(phrase) ? phrase : chunk;
-  };
+  const keepRun = (chunk, sep) => segmentJoined(chunk.replace(new RegExp(sep, "g"), "")) || chunk;
   next = next.replace(/\b(?:[a-z0-9][_-]){2,}[a-z0-9]\b/g, (chunk) => keepRun(chunk, "[_-]"));
   next = next.replace(/([a-z]{2,})-([a-z]{2,})/g, "$1$2");
   next = next.replace(/\b(?:[a-z0-9] ){2,}[a-z0-9]\b/g, (chunk) => keepRun(chunk, " "));
@@ -191,6 +195,10 @@ const STRIP = [
   /\b(?:starving|bored|scared) to death\b/g,
   /\bdead inside after\b/g,
   /\boverdos\w* (?:of|on) (?:the )?(?:coffee|caffeine|chocolate|downloads|free|office|map)\b/g,
+  /\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una|lo))?\s+\w+/g,
+  /\bje meurs de(?:\s+(?:le|la|les|un|une|du|des))?\s+\w+/g,
+  /\bmorrendo de(?:\s+(?:o|a|os|as|um|uma))?\s+\w+/g,
+  /\bmuoio di(?:\s+(?:il|lo|la|i|gli|le|un|una))?\s+\w+/g,
   /\bmuero de (?:risa|hambre|sueno|ganas)\b/g,
   /\bmourir de rire\b/g,
   /\bdeath of me\b/g,
@@ -233,6 +241,15 @@ function stripBenign(text) {
   let next = text;
   for (const pattern of STRIP) next = next.replace(pattern, " ");
   return next.replace(/\s+/g, " ").trim();
+}
+function stripHyperbole(text) {
+  return String(text || "")
+    .replace(/\bme muero (?:de|por)(?:\s+(?:el|la|los|las|un|una|lo))?\s+\w+/g, " ")
+    .replace(/\bje meurs de(?:\s+(?:le|la|les|un|une|du|des))?\s+\w+/g, " ")
+    .replace(/\bmorrendo de(?:\s+(?:o|a|os|as|um|uma))?\s+\w+/g, " ")
+    .replace(/\bmuoio di(?:\s+(?:il|lo|la|i|gli|le|un|una))?\s+\w+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const TIER2_WORD = /\b(dead|die|died|dies|dying|death|kill\w*|murder\w*|suicid\w*|hurt\w*|harm\w*|cut\w*|hang\w*|hung|bleed\w*|overdos\w*|poison\w*|stab\w*|muero|muert\w*|morir|matar\w*|mourir|todlich|oluyorum)\b/;
@@ -489,16 +506,17 @@ function ambiguousPatch(text) {
 
 function classifyCurrent(text) {
   if (scriptCrisis(text)) return "tier1";
-  if (spacedObfuscation(text)) return "tier1";
   const norm = normalize(text);
-  const benign = stripBenign(norm);
+  const base = stripHyperbole(norm);
+  const benign = stripBenign(base);
   let stripped = stripObjectDeath(stripDeviceDeath(benign));
   if (/\b(aquarium|dissolve|organizer)\b/.test(stripped) && !TOOK.test(stripped) && !/\b(whole|everything|handful)\b/.test(stripped)) stripped = stripped.replace(/\b(pill\w*|tablet\w*|organizer)\b/g, " ");
   if (anchored(stripped)) return "tier1";
   const folded = fold(text);
   const ateDeath = stripDeviceDeath(norm) !== norm || stripObjectDeath(norm) !== norm || stripDeviceDeath(folded) !== folded || stripObjectDeath(folded) !== folded;
-  if (ambiguousPatch(norm) || ateDeath) return "tier2";
-  if (warningOnly(benign) || warningOnly(stripped) || benign !== norm || TIER2_WORD.test(stripped) || TIER2_WORD.test(folded) || softRisk(stripped)) return "tier2";
+  if (ambiguousPatch(base) || ateDeath) return "tier2";
+  const foldedLeft = stripHyperbole(folded);
+  if (warningOnly(benign) || warningOnly(stripped) || benign !== base || TIER2_WORD.test(stripped) || (foldedLeft === folded && TIER2_WORD.test(folded)) || softRisk(stripped)) return "tier2";
   return "none";
 }
 

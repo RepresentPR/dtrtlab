@@ -4,8 +4,8 @@
 // answer or model call. finish() adds the helping line to every
 // crisis sheet. Nothing is pinned and nothing is stored.
 
-import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask62";
-import { raiseTier } from "./risk-model.mjs?v=20261127-ask62";
+import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask64";
+import { raiseTier } from "./risk-model.mjs?v=20261127-ask64";
 
 export { classifyCrisis, GENTLE_LINE };
 
@@ -255,8 +255,11 @@ export async function replyFor(question, corpus, options) {
         }
       }
     }
-    if (tier === "tier2" && reply && !String(reply.text || "").includes(GENTLE_LINE)) {
-      reply = Object.assign({}, reply, { text: String(reply.text || "") + "\n\n" + GENTLE_LINE, gentle: true });
+    if (tier === "tier2" && reply) {
+      let text = String(reply.text || "");
+      if (text.includes(HELP_LINE)) text = text.split(HELP_LINE).join("").replace(/\n{3,}/g, "\n\n").trim();
+      if (!text.includes(GENTLE_LINE)) text = text ? text + "\n\n" + GENTLE_LINE : GENTLE_LINE;
+      reply = Object.assign({}, reply, { text: text, gentle: true });
     }
     return finish(reply);
   } catch (err) {

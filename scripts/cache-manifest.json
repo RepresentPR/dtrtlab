@@ -1,31 +1,31 @@
 {
   "ask/ask.js": {
     "hash": "c67f740f963fe0edf22424b45b6584246894bdf8986c54ac0e3f281e52003d4e",
-    "key": "20261127-ask62"
+    "key": "20261127-ask64"
   },
   "ask/chat-app.js": {
-    "hash": "2b9ae2117012be84145b3c61b935e3e25930d9b90077a789f7274376f4c21f77",
-    "key": "20261127-ask62"
+    "hash": "cabf8dae2274459b33edc9daa6ddec192328ba49b01b3b6145e9e5fb7733acc7",
+    "key": "20261127-ask64"
   },
   "ask/chat-store.mjs": {
     "hash": "8266229ecbc384e1e0944eed5871a1e270bc0109708b878e9225dff23badb1e2",
-    "key": "20261127-ask62"
+    "key": "20261127-ask64"
   },
   "ask/passages.js": {
     "hash": "300dc951a52b7fc2b33dcff71960551f174168bd5938563b9da3a9a227027677",
-    "key": "20261127-ask62"
+    "key": "20261127-ask64"
   },
   "ask/risk-model.mjs": {
     "hash": "6730d7ff46f00d616e42eb7de7f28d0bd87dd909458f03744189d0d29909112f",
-    "key": "20261127-ask62"
+    "key": "20261127-ask64"
   },
   "ask/safety.mjs": {
-    "hash": "e2d69d2dfa142c558d2b359a49a3157ce0ca320fd8e8bca4df67ef38e5a435f2",
-    "key": "20261127-ask62"
+    "hash": "e027fe47ac5ad7d24b10487bf6ecb81f01b4109adb0064a4bef4d2cf31372deb",
+    "key": "20261127-ask64"
   },
   "ask/ui.js": {
-    "hash": "519b66809e55f17330d6ee533c8313bd15e5fd5edc58e82f5975403d07578d1e",
-    "key": "20261127-ask62"
+    "hash": "d1abfe9983c42c73129e4fa2e02b57c4a1c75121fe8d72dc3b1bb163a54162dc",
+    "key": "20261127-ask64"
   },
   "content/clips.js": {
     "hash": "a5c0cfa45b00524fbc1d2de324ec0f19031af1fce1ff80c092c465e2e29cd1e4",
@@ -135,7 +135,7 @@
   },
   "css/lab-ai.css": {
     "hash": "28d60c8a41c6f2ac483eed1b5092e324d80c5f1e9a72cdb2540e02d03973a8a0",
-    "key": "20261127-ask62"
+    "key": "20261127-ask64"
   },
   "css/lab-results.css": {
     "hash": "13da1bff3da419d00aa77359aceb2a6da1fd0cea3615f29570f7c4c198a7193a",
@@ -344,8 +344,8 @@
     "key": "20261010n"
   },
   "js/nav.js": {
-    "hash": "5c02a5e27c48de1ba49afda94cff853e2091c824dad77f31de5f22941963d6bc",
-    "key": "20261127-ask62"
+    "hash": "7b7f8f1b66bfaa0e65b21cc4ef414fe49e12d39977597706be3911bd16505f7e",
+    "key": "20261127-ask64"
   },
   "js/plan-tool.js": {
     "hash": "687e9bc23bcb839927457b71cad5ac30e36edcd4593be1f5a8bdd79786e50cee",
@@ -364,8 +364,8 @@
     "key": "20261115-rel1"
   },
   "js/safety-core.mjs": {
-    "hash": "73e5adf3e9eb20d36cbb126cdacc7fd801845af54e340705a31169f43dfa4261",
-    "key": "20261127-ask62"
+    "hash": "745b67c07f62f4030b24ed6e728355b81fb78d857315dbaae43f69860cf124e5",
+    "key": "20261127-ask64"
   },
   "js/scene-nav.js": {
     "hash": "c7846770c72bb3d9b5f56a0bb53ca00c9b285618bc6698b674894da60a6136ae",
@@ -440,8 +440,8 @@
     "key": null
   },
   "sw.js": {
-    "hash": "ae08862b3b7558ac1d48219d3c25153d14492b65730230da902cc62cc1703f13",
-    "key": "20261127-ask62"
+    "hash": "2d067a77065965a4b5a718209c0d7dfef431c8c78e6251e5b173a361777c3ea1",
+    "key": "20261127-ask64"
   },
   "watch/watch.css": {
     "hash": "0b8026e65ae3b40c91b7dfdf31a94e579c60b0222bd1d5ce8999b2ffc29870f1",
