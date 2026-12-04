@@ -89,12 +89,14 @@ test('branch publish config excludes docs and still ships .well-known', () => {
   assert.equal(fs.existsSync(path.join(ROOT, '.nojekyll')), false, '.nojekyll would make Pages serve the whole repo');
   const yml = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
   const exclude = loadExclude();
-  for (const item of ['docs', 'scripts', 'tools', '.github', '.cursor', 'AGENTS.md', 'README.md', '.env.example', 'live/README.md', 'media/intake/README.md']) {
+  for (const item of ['docs', 'assets/campaign', 'watch/media', 'scripts', 'tools', '.github', '.cursor', 'AGENTS.md', 'README.md', '.env.example', 'live/README.md', 'media/intake/README.md']) {
     assert.ok(exclude.includes(item), item);
   }
   const include = parseList(yml, 'include');
   assert.ok(include.includes('.well-known'));
   assert.ok(include.includes('CNAME'));
+  assert.ok(include.includes('_headers'));
+  assert.ok(include.includes('_routes.json'));
 });
 });
 

@@ -31,5 +31,5 @@ const hooks={
 '/partners.html':['DTRT / PARTNERSHIPS','Make something worth paying attention to.'],
 '/catalog.html':['DTRT / EXPLORE','Choose your next world.'],
 '/story.html':['DTRT / STORIES','Every place holds a story. Step inside.']};
-const hook=hooks[location.pathname];if(hook){const main=document.querySelector('main');const header=document.querySelector('header');if(main||header){const intro=document.createElement('div');intro.className='chapter-hook';const label=document.createElement('span'),line=document.createElement('p');label.textContent=hook[0];line.textContent=hook[1];intro.append(label,line);if(main)main.prepend(intro);else header.insertAdjacentElement('afterend',intro);}}
+const hook=hooks[location.pathname];if(hook){const main=document.querySelector('main');const header=document.querySelector('header');if(main||header){const intro=document.createElement('div');intro.className='chapter-hook';const label=document.createElement('span'),line=document.createElement('p');label.textContent=hook[0];line.textContent=hook[1];intro.append(label,line);if(main){const notice=main.querySelector(':scope > .en-only-notice');if(notice)notice.insertAdjacentElement('afterend',intro);else main.prepend(intro);}else header.insertAdjacentElement('afterend',intro);}}
 })();

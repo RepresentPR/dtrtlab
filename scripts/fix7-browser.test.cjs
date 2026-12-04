@@ -14,6 +14,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('./fix7/lib.cjs');
 const { start } = require('./fix7/server.cjs');
+const { stage } = require('./stage-site.cjs');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 let playwright = null;
 try { playwright = require('playwright'); } catch { try { playwright = require('playwright-core'); } catch {} }
@@ -30,7 +34,8 @@ const OVERLAY_ALLOW = [
   // e.g. [/^live\//, /\.ticker/, /.*/, 'owner-only page behind a password'],
 ];
 
-const pages = L.htmlPages();
+let pages = [];
+let stagedRoot = null;
 const SEEDED = 'scripts/fix7/fixtures/overlay-bad.html'; // seeded bad case; scripts/ is not crawled
 // Pages are loaded as https://dtrtlab.com/... and every dtrtlab.com request is answered from the
 // local server by request interception (nothing leaves the machine). The real hostname matters:
@@ -209,10 +214,18 @@ async function clickCtas(browser, origin, local, visits, vpName) {
 
 test.before(async () => {
   if (!playwright) return;
+  // Serve the official staged+baked artifact so /es/ and 988 exist without Functions.
+  stagedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-fix7-'));
+  stage(stagedRoot);
+  const fixtureSrc = path.join(L.ROOT, SEEDED);
+  const fixtureDest = path.join(stagedRoot, SEEDED);
+  fs.mkdirSync(path.dirname(fixtureDest), { recursive: true });
+  fs.copyFileSync(fixtureSrc, fixtureDest);
+  pages = L.htmlPages(stagedRoot).filter((p) => p !== SEEDED);
   // Launch first: if Chromium is missing the hook fails fast and leaves no server holding the run open.
   const browser = await playwright.chromium.launch();
   let server, local;
-  try { ({ server, origin: local } = await start()); } catch (e) { await browser.close(); throw e; }
+  try { ({ server, origin: local } = await start(stagedRoot)); } catch (e) { await browser.close(); throw e; }
   const origin = 'https://dtrtlab.com';
   ctx = { browser, server, origin, local, visits: [], clicks: { problems: [], clicked: 0 }, seeded: { hits: [], links: [] } };
   const work = [];
@@ -230,6 +243,7 @@ test.after(async () => {
   await guard(ctx.browser.close());
   ctx.server.closeAllConnections?.();
   ctx.server.close();
+  if (stagedRoot) fs.rmSync(stagedRoot, { recursive: true, force: true });
 });
 
 const needBrowser = (t) => {
@@ -330,7 +344,8 @@ test('fix7/5 every edited JS/CSS file is actually requested by at least one page
   const edited = L.editedFiles();
   if (!edited) return t.skip('no FIX7_BASE_REF; the static test reports all unreferenced files');
   const loaded = new Set(ctx.visits.flatMap((v) => v.requested || []).map((p) => p.replace(/^\//, '')));
-  const scope = edited.filter((f) => /\.(m?js|css)$/.test(f) && !/^(scripts|tools|\.github)\//.test(f));
+  for (const rel of L.workerInjectedAssets()) loaded.add(rel);
+  const scope = edited.filter((f) => /\.(m?js|css)$/.test(f) && !/^(scripts|tools|\.github|cloudflare)\//.test(f));
   t.diagnostic(`edited JS/CSS: ${scope.join(', ') || 'none'}`);
   const missing = scope.filter((f) => !loaded.has(f) && !L.UNREFERENCED_ALLOW.some(([rx]) => rx.test(f)));
   assert.deepEqual(missing, [], 'edited but never loaded by any page at first paint:\n' + missing.join('\n'));

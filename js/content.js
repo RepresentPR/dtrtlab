@@ -7,10 +7,10 @@
   }
   window.DTRT = window.DTRT || {};
   DTRT.loadSite = function () {
-    return load("content/site.json");
+    return load("/content/site.json");
   };
   DTRT.loadCatalog = function () {
-    return load("content/catalog.json");
+    return load("/content/catalog.json");
   };
   DTRT.statusLabel = function (s) {
     if (s === "in-production") return "In production";

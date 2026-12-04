@@ -6,12 +6,15 @@
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
   var SITE = 'https://dtrtlab.com';
-  var HOSTS = new Set(['dtrtlab.com', 'www.dtrtlab.com', 'youtube.com', 'www.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'twitch.tv', 'www.twitch.tv', 'clips.twitch.tv', 'x.com', 'www.x.com', 'faceit.com', 'www.faceit.com']);
+  var HOSTS = new Set(['dtrtlab.com', 'www.dtrtlab.com', 'youtube.com', 'www.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'x.com', 'www.x.com', 'faceit.com', 'www.faceit.com']);
   function safeUrl(input) {
     if (typeof input !== 'string' || !input.trim()) return null;
     try {
       var url = new URL(input, SITE);
-      return url.protocol === 'https:' && !url.username && !url.password && !url.port && HOSTS.has(url.hostname) ? url.href : null;
+      if (url.protocol !== 'https:' || url.username || url.password || url.port || !HOSTS.has(url.hostname)) return null;
+      // Archived self-hosted previews had burned-in stream branding and are not served.
+      if (/^\/assets\/campaign\/.+\.mp4$/i.test(url.pathname) || /^\/watch\/media\/.+\.mp4$/i.test(url.pathname)) return null;
+      return url.href;
     } catch (_) { return null; }
   }
   function cleanText(value, limit) { return typeof value === 'string' ? value.trim().slice(0, limit || 180) : ''; }

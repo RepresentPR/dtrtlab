@@ -32,7 +32,7 @@
   window.DTRT = window.DTRT || {};
   DTRT.renderReleases = function (host) {
     if (!host) return;
-    fetch("content/releases.json", { cache: "no-store" })
+    fetch("/content/releases.json", { cache: "no-store" })
       .then(function (r) {
         if (!r.ok) throw new Error("releases");
         return r.json();

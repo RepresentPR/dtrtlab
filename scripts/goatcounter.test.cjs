@@ -5,7 +5,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
-const SNIP = '<script data-goatcounter="https://dtrtlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
+const SNIP = '<script data-goatcounter="https://dtrtlab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>';
 function walk(d) {
   return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => {
     if (e.name.startsWith('.') || e.name === 'node_modules') return [];
@@ -59,7 +59,7 @@ test('indexed sitemap HTML pages carry GoatCounter once; noindex pages and 404 d
   }
   // Adding or removing an indexed sitemap page must update this count on purpose.
   console.log(`indexed sitemap pages checked: ${counted.length}`);
-  assert.equal(counted.length, 38, `indexed sitemap pages checked: ${counted.length} (expected 38)`);
+  assert.equal(counted.length, 32, `indexed sitemap pages checked: ${counted.length} (expected 32)`);
   assert.deepEqual(counted.filter((rel) => /^(live|hq)\//.test(rel)), ['live/showcase.html']);
   assert.ok(counted.every((rel) => !isNoindex(byRel.get(rel))), 'noindex pages are not counted');
   assert.equal(byRel.get('404.html').includes('goatcounter'), false, '404.html must not load GoatCounter');

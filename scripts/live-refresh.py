@@ -13,9 +13,9 @@ or failed required source writes nothing: the stamp, numbers and history stay.
 The log names the error type only (plus, for a required source, the HTTP status code for HTTP
 errors, never the response body or any header).
 A required source (Postiz) that is missing, rejected, rate limited or broken
-fails the run with exit code 1 and a ::error:: line that says what to fix, so
-the Actions run turns red instead of passing with stale data (11/22 incident:
-every run logged "postiz: HTTPError" and still went green for 5 days).
+skips the write (stamp and numbers stay as last complete refresh) and exits 0
+with a ::warning:: line. Postiz is parked; this workflow is manual-only so a
+missing or revoked key must not page Ian with a failed run.
 TODO(fix-2): a public "auto-update paused" line needs Ian's approval of the
 exact wording. Do not add that sentence to a page.
 """
@@ -189,9 +189,9 @@ def main():
         # Do not re-encrypt. A new salt would make a "refresh" commit with nothing refreshed.
         # Fail loudly: a red run is the signal. The stored files stay on the last complete refresh.
         for e in errors:
-            print(f"::error title=live-refresh failed::{e}. {hint(e)} Saved stamp is still {stamp}.")
+            print(f"::warning title=live-refresh skipped::{e}. {hint(e)} Saved stamp is still {stamp}. Postiz is parked; this workflow is manual-only.")
         print("unchanged", stamp, "errors:", errors)
-        sys.exit(1)
+        sys.exit(0)
     with open(ENC, "w") as handle:
         json.dump(encrypt(owner, pw), handle)
     if not os.path.exists(PROOF):

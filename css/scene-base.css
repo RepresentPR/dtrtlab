@@ -100,7 +100,7 @@ body.hub footer a { color: var(--dim); text-decoration: none; }
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(52px + env(safe-area-inset-top));
+    top: 100%;
     background: var(--bg);
     flex-direction: column;
     align-items: stretch;
@@ -108,8 +108,17 @@ body.hub footer a { color: var(--dim); text-decoration: none; }
     gap: 0;
     border-bottom: 1px solid var(--line);
   }
-  body.hub header.nav.open nav.links { display: flex; }
+  body.hub header.nav.open nav.links,
+  body.hub #site-nav.open nav.links { display: flex; }
   body.hub nav.links a { min-height: 48px; display: flex; align-items: center; }
   body.hub .nav-socials-menu { display: flex; }
   body.hub .twitch-panels { grid-template-columns: 1fr; }
+}
+
+/* Open mobile menu must sit above page content and below-header brand row. */
+header.nav,
+#site-nav { z-index: 40; }
+@media (max-width: 900px) {
+  header.nav nav.links,
+  #site-nav nav.links { z-index: 41; }
 }

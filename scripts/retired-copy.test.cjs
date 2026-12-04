@@ -2,8 +2,10 @@
 // come back on the served site. Pages publishes the staged tree
 // (scripts/stage-site.cjs), not the whole repo. This guard scans every served
 // html, js, json, md, css, txt, webmanifest, svg, and xml file, plus
-// sitemap.xml, netlify.toml, _headers, and every served file with no
-// extension, such as CNAME. docs/ is skipped only
+// sitemap.xml, _headers, and every served file with no
+// extension, such as CNAME. netlify.toml and live/dashboard.* are
+// excluded from the public build but still scanned because the repo is
+// public. docs/ is skipped only
 // because _config.yml lists it under exclude.
 // brand-kit.md is not served (_config.yml exclude), but the repo is public,
 // so it is still scanned.
@@ -350,14 +352,17 @@ test('retired copy stays off every served file', () => {
   const files = walk(ROOT);
   const rels = files.map((f) => path.relative(ROOT, f).split(path.sep).join('/'));
   assert.ok(rels.includes('versions/index.html'), 'versions/ is served and checked');
-  assert.ok(rels.includes('live/dashboard.js'), 'live/dashboard.js is served and checked');
+  assert.equal(rels.includes('live/dashboard.js'), false, 'live/dashboard.js is not served');
+  files.push(path.join(ROOT, 'live/dashboard.js'));
+  if (fs.existsSync(path.join(ROOT, 'live/dashboard.css'))) files.push(path.join(ROOT, 'live/dashboard.css'));
   assert.ok(rels.includes('legal/terms.html'), 'legal pages are checked, not skipped');
   assert.equal(rels.includes('brand-kit.md'), false, 'brand-kit.md is not served');
   files.push(path.join(ROOT, 'brand-kit.md'));
   assert.ok(rels.includes('clips/index.html'), 'hobby pages are checked');
   assert.ok(rels.includes('afterlight.html'), 'fiction pages are checked');
   assert.ok(rels.includes('sitemap.xml'), 'sitemap.xml is checked');
-  assert.ok(rels.includes('netlify.toml'), 'netlify.toml is checked');
+  assert.equal(rels.includes('netlify.toml'), false, 'netlify.toml is not served');
+  files.push(path.join(ROOT, 'netlify.toml'));
   assert.ok(rels.includes('_headers'), '_headers is checked');
   assert.ok(rels.includes('CNAME'), 'extensionless CNAME is checked');
   assert.ok(rels.some((rel) => rel.endsWith('.svg')), 'svg files are checked');

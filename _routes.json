@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "include": [
+    "/auction",
+    "/auction/",
+    "/bid",
+    "/api",
+    "/api/*"
+  ],
+  "exclude": []
+}
