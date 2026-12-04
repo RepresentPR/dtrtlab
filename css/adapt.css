@@ -77,11 +77,13 @@ audio { width: 100%; max-width: 100%; }
     font-size: 16px;
     opacity: 1;
   }
-  header.nav.open {
+  header.nav.open,
+  #site-nav.open {
     background: #0d0e0b;
     border-bottom-color: rgba(234, 228, 211, 0.18);
   }
-  header.nav.open nav.links { display: flex !important; }
+  header.nav.open nav.links,
+  #site-nav.open nav.links { display: flex !important; }
 }
 
 @media (max-width: 720px) {

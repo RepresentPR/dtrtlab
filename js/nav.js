@@ -21,7 +21,7 @@
 
   function link(href, label, on) {
     var cur = on ? ' aria-current="page"' : "";
-    return '<a href="' + root + href + '"' + cur + ">" + label + "</a>";
+    return '<a href="' + addLang(root + href, lang === "es" ? "es" : "") + '"' + cur + ">" + label + "</a>";
   }
 
   var lang = /(?:\?|&)lang=es(?:&|$)/.test(location.search) || document.documentElement.lang === "es" || /\.es\.html$/.test(here) ? "es" : "en";
@@ -32,6 +32,19 @@
   var ui = lang === "es"
     ? { primary: "Principal", free: "Abrir la tienda", company: "Empresa", contact: "Contacto", shop: "Tienda", hobby: "Lab / Pasatiempo", press: "Prensa", brand: "Marca", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", refunds: "Reembolsos", home: "Inicio", menu: "Menú", close: "Cerrar", credit: "Ian | DTRT Lab · trabaja en remoto" }
     : { primary: "Primary", free: "Open the shop", company: "Company", contact: "Contact", shop: "Shop", hobby: "Lab / Hobby", press: "Press", brand: "Brand", privacy: "Privacy", terms: "Terms", cookies: "Cookies", refunds: "Refunds", home: "Home", menu: "Menu", close: "Close", credit: "Ian | DTRT Lab · works remotely" };
+  function addLang(href, code) {
+    if (!code || !href) return href;
+    if (href.charAt(0) === "#" || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
+    var hash = "";
+    var hashAt = href.indexOf("#");
+    if (hashAt !== -1) {
+      hash = href.slice(hashAt);
+      href = href.slice(0, hashAt);
+    }
+    if (/(?:\?|&)lang=/.test(href)) return href + hash;
+    href += (href.indexOf("?") === -1 ? "?" : "&") + "lang=" + encodeURIComponent(code);
+    return href + hash;
+  }
   function langHref(code) {
     var q = new URLSearchParams(location.search);
     q.set("lang", code);
@@ -40,7 +53,7 @@
 
   var html =
     '<div class="wrap nav-row">' +
-    '<a class="brand" href="' + root + 'index.html"><img class="brand-mark" src="' +
+    '<a class="brand" href="' + addLang(root + 'index.html', lang === "es" ? "es" : "") + '"><img class="brand-mark" src="' +
     root +
     'img/brand/mark.svg" alt="DTRT Lab" width="36" height="36"><span>Ian | DTRT Lab</span></a>' +
     '<nav class="links" id="site-links" aria-label="' + ui.primary + '">' +
@@ -57,7 +70,7 @@
     "</nav>" +
     '<div class="nav-end">' +
     '<div class="nav-socials nav-socials-desktop" data-social-slot="nav"></div>' +
-    '<a class="nav-cta" id="nav-start" href="' + root + 'mercado/">' + (lang === "es" ? "Mercado" : "Shop") + '</a>' +
+    '<a class="nav-cta" id="nav-start" href="' + addLang(root + 'mercado/', lang === "es" ? "es" : "") + '">' + (lang === "es" ? "Mercado" : "Shop") + '</a>' +
     '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-links">' + ui.menu + '</button>' +
     "</div>" +
     "</div>";
@@ -72,7 +85,7 @@
     if (!document.querySelector('link[href*="css/adapt.css"]')) {
       var adapt = document.createElement("link");
       adapt.rel = "stylesheet";
-      adapt.href = root + "css/adapt.css";
+      adapt.href = root + "css/adapt.css?v=20261203es10";
       document.head.appendChild(adapt);
     }
     var identity = document.createElement("link"); identity.rel="stylesheet"; identity.href=root+"css/identity.css?v=20261015-theme-a"; document.head.appendChild(identity);
@@ -93,14 +106,14 @@
     foot.innerHTML =
       '<div class="wrap">' +
       "<span>" + ui.credit + "</span>" +
-      '<a href="' + root + 'mercado/">Mercado</a>' +
-      '<a href="' + root + 'contact.html">' + ui.contact + '</a>' +
-      '<a href="' + root + 'brand.html">' + ui.brand + '</a>' +
-      '<a href="' + root + 'links/">X · Instagram</a>' +
-      '<a href="' + root + 'legal/privacy.html">' + ui.privacy + '</a>' +
-      '<a href="' + root + 'legal/terms.html">' + ui.terms + '</a>' +
-      '<a href="' + root + 'legal/cookies.html">' + ui.cookies + '</a>' +
-      '<a href="' + root + 'legal/refunds.html">' + ui.refunds + '</a>' +
+      '<a href="' + addLang(root + 'mercado/', lang === 'es' ? 'es' : '') + '">Mercado</a>' +
+      '<a href="' + addLang(root + 'contact.html', lang === "es" ? "es" : "") + '">' + ui.contact + '</a>' +
+      '<a href="' + addLang(root + 'brand.html', lang === "es" ? "es" : "") + '">' + ui.brand + '</a>' +
+      '<a href="' + addLang(root + 'links/', lang === "es" ? "es" : "") + '">X · Instagram</a>' +
+      '<a href="' + addLang(root + 'legal/privacy.html', lang === "es" ? "es" : "") + '">' + ui.privacy + '</a>' +
+      '<a href="' + addLang(root + 'legal/terms.html', lang === "es" ? "es" : "") + '">' + ui.terms + '</a>' +
+      '<a href="' + addLang(root + 'legal/cookies.html', lang === "es" ? "es" : "") + '">' + ui.cookies + '</a>' +
+      '<a href="' + addLang(root + 'legal/refunds.html', lang === "es" ? "es" : "") + '">' + ui.refunds + '</a>' +
       "</div>" +
       '<div class="wrap socials" data-social-slot="footer"></div>';
   }
@@ -126,7 +139,7 @@
           el.appendChild(document.createTextNode(text));
         } else {
           var a = document.createElement("a");
-          a.setAttribute("href", href);
+          a.setAttribute("href", addLang(href, lang === "es" ? "es" : ""));
           a.textContent = text;
           el.appendChild(a);
         }
@@ -156,8 +169,7 @@
     for (var cl = 0; cl < chromeLinks.length; cl++) {
       var href = chromeLinks[cl].getAttribute("href") || "";
       if (!href || href.charAt(0) === "#" || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
-      if (/(?:\?|&)lang=/.test(href)) continue;
-      chromeLinks[cl].setAttribute("href", href + (href.indexOf("?") === -1 ? "?lang=es" : "&lang=es"));
+      chromeLinks[cl].setAttribute("href", addLang(href, "es"));
     }
   }
   function isEnglishOnlyHobbyPath(p) {
@@ -243,7 +255,7 @@
     }
   }
   var hobbyPath = /(\/(cs2|afterlight|game|story|worlds|training|catalog|radio|media|news|tab|stats|proof)(\.|$)|\/clips\/|\/watch\/|\/live\/|\/stories\/|\/versions\/|\/blog\/|\/hq\/|\/bug(\.|$|\/))/.test(here);
-  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + root + 'lab.html">Lab / Pasatiempo</a> · <a href="' + root + 'mercado/">Tienda</a>';
+  var esHobbyHtml = 'Esto es Lab / Pasatiempo, no la tienda. <a href="' + addLang(root + 'lab.html', 'es') + '">Lab / Pasatiempo</a> · <a href="' + addLang(root + 'mercado/', 'es') + '">Tienda</a>';
   var enHobbyHtml = 'This is Lab / Hobby, not the shop. <a href="' + root + 'lab.html">Lab / Hobby</a> · <a href="' + root + 'mercado/">Shop</a>';
   var existingBanner = document.querySelector(".hobby-banner");
   if (existingBanner && lang === "es") {
@@ -425,6 +437,7 @@
 
   whenSocialsReady(applySocials);
 
+  var host = officialHost;
   var btn = host && host.querySelector(".menu-btn");
   function setOpen(open, restoreFocus) {
     if (!host || !btn) return;
@@ -523,7 +536,7 @@
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register(root + "sw.js?v=20261203es9").catch(function () {});
+      navigator.serviceWorker.register(root + "sw.js?v=20261203es11").catch(function () {});
     });
   }
 })();

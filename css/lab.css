@@ -559,11 +559,13 @@ section.band {
     font-size: 16px;
     opacity: 1;
   }
-  header.nav.open {
+  header.nav.open,
+  #site-nav.open {
     background: var(--bg);
     border-bottom-color: var(--line);
   }
-  header.nav.open nav.links { display: flex; }
+  header.nav.open nav.links,
+  #site-nav.open nav.links { display: flex; }
   .lane { grid-template-columns: 1fr; gap: 24px; }
   .hero img { object-position: center 58%; }
   .hero .copy {

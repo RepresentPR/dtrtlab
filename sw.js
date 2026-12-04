@@ -6,7 +6,7 @@
    are stale-while-revalidate. Media, byte ranges, JSON and third
    parties bypass this worker's cache.
 */
-var VERSION = "20261203es9";
+var VERSION = "20261203es11";
 var CACHE = "dtrtlab-" + VERSION;
 var PRECACHE = [
   "/",
@@ -33,11 +33,11 @@ var PRECACHE = [
   "/training.html",
   "/worlds.html",
   "/css/fonts.css?v=20261010n",
-  "/css/lab.css?v=20261203es",
-  "/css/adapt.css?v=20261010n",
+  "/css/lab.css?v=20261203es10",
+  "/css/adapt.css?v=20261203es10",
   "/css/hub.css?v=20261010n",
   "/css/afterlight.css?v=20261010n",
-  "/js/nav.js?v=20261203es9",
+  "/js/nav.js?v=20261203es11",
   "/js/hub.js?v=20261203es7",
   "/js/contact-topic.js?v=20261127r8c",
   "/js/live-extras.js?v=20261203es6",

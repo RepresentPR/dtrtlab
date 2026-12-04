@@ -108,7 +108,8 @@ body.hub footer a { color: var(--dim); text-decoration: none; }
     gap: 0;
     border-bottom: 1px solid var(--line);
   }
-  body.hub header.nav.open nav.links { display: flex; }
+  body.hub header.nav.open nav.links,
+  body.hub #site-nav.open nav.links { display: flex; }
   body.hub nav.links a { min-height: 48px; display: flex; align-items: center; }
   body.hub .nav-socials-menu { display: flex; }
   body.hub .twitch-panels { grid-template-columns: 1fr; }

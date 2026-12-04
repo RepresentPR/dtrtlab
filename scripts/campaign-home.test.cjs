@@ -47,6 +47,8 @@ test('only approved dated highlights on allowed destinations appear', () => {
   assert.equal(view.highlights[0].url, good.url);
   assert.equal(model.safeUrl('https://www.youtube.com@attacker.test/abc'), null);
   assert.equal(model.safeUrl('/clips/#lurk-king'), 'https://dtrtlab.com/clips/#lurk-king');
+  assert.equal(model.safeUrl('https://dtrtlab.com/assets/campaign/01-one-bullet-left.mp4'), null);
+  assert.equal(model.safeUrl('https://dtrtlab.com/watch/media/blind-by-black.mp4'), null);
 });
 test('queue lists upcoming scheduled entries within24h in time order', () => {
   const view = model.createViewModel(campaign({ queue: [

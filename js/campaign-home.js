@@ -11,7 +11,10 @@
     if (typeof input !== 'string' || !input.trim()) return null;
     try {
       var url = new URL(input, SITE);
-      return url.protocol === 'https:' && !url.username && !url.password && !url.port && HOSTS.has(url.hostname) ? url.href : null;
+      if (url.protocol !== 'https:' || url.username || url.password || url.port || !HOSTS.has(url.hostname)) return null;
+      // Archived self-hosted previews had burned-in stream branding and are not served.
+      if (/^\/assets\/campaign\/.+\.mp4$/i.test(url.pathname) || /^\/watch\/media\/.+\.mp4$/i.test(url.pathname)) return null;
+      return url.href;
     } catch (_) { return null; }
   }
   function cleanText(value, limit) { return typeof value === 'string' ? value.trim().slice(0, limit || 180) : ''; }

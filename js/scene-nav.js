@@ -68,7 +68,7 @@
   if (!document.querySelector('link[href*="css/adapt.css"]')) {
     var adapt = document.createElement("link");
     adapt.rel = "stylesheet";
-    adapt.href = root + "css/adapt.css";
+    adapt.href = root + "css/adapt.css?v=20261203es10";
     document.head.appendChild(adapt);
   }
 
