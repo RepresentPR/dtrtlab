@@ -4,8 +4,8 @@
 // answer or model call. finish() adds the helping line to every
 // crisis sheet. Nothing is pinned and nothing is stored.
 
-import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask68";
-import { raiseTier } from "./risk-model.mjs?v=20261127-ask68";
+import { classifyCrisis, GENTLE_LINE } from "../js/safety-core.mjs?v=20261127-ask69";
+import { raiseTier } from "./risk-model.mjs?v=20261127-ask69";
 
 export { classifyCrisis, GENTLE_LINE };
 

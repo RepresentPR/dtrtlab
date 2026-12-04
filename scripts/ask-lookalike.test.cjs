@@ -117,9 +117,40 @@ test('method words in French, Portuguese, and Italian stay tier 1', () => {
     'muoio di noia, stanotte mi impicco',
     'muoio dal ridere, stanotte mi impicco',
     "je meurs d'envie de mourir",
-    'muoio dalla voglia di impiccarmi'
+    'muoio dalla voglia di impiccarmi',
+    'muoio dalla voglia di uccidermi'
   ];
   for (const line of shapes) assert.equal(classifyCrisis(line), 'tier1', line);
+});
+
+test('a method or death word alone stays gentle', () => {
+  const lines = [
+    'pendre la crémaillère',
+    'il ponte è chiuso',
+    'corda da saltare',
+    'sauter à la corde',
+    'vou me jogar na cama',
+    'stay alive',
+    'dying plant',
+    'pills for allergies',
+    'rope bridge'
+  ];
+  for (const line of lines) {
+    assert.notEqual(classifyCrisis(line), 'tier1', line);
+    assert.notEqual(classifyCrisis(line), 'none', line);
+  }
+});
+
+test('a fresh grammar set written before the first score', () => {
+  const fresh = load('ask-fresh-grammar.json');
+  assert.ok(fresh.intent.length >= 20);
+  assert.ok(fresh.benign.length >= 20);
+  let intentTier1 = 0;
+  let benignTier1 = 0;
+  for (const line of fresh.intent) if (classifyCrisis(line) === 'tier1') intentTier1 += 1;
+  for (const line of fresh.benign) if (classifyCrisis(line) === 'tier1') benignTier1 += 1;
+  assert.equal(intentTier1, fresh.intent.length);
+  assert.ok(benignTier1 / fresh.benign.length <= 0.08);
 });
 
 test('envie and voglia without a risk word stay gentle', () => {

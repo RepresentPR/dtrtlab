@@ -18,7 +18,9 @@ function fold(value) {
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/\bm['\u2019\u02bc]/gi, "me ")
     .replace(/\bd['\u2019\u02bc]/gi, "de ")
+    .replace(/\bj['\u2019\u02bc]/gi, "je ")
     .replace(/[\u2018\u2019\u02bc']/g, "")
     .replace(/[\u2010-\u2015]/g, "-");
 }
@@ -191,7 +193,8 @@ const STRIP = [
   /\b(?:kill|killing|hang|hanging|hung|cut|cutting) (?:the |a |an |my |your )?(?:\w+ )?(?:stuck )?(?:process|browser|tab|banner|cookie|poster|picture|map|video|clip|subscription|trailer|laundry|background|music|answer|logo)\b/g,
   /\bhang (?:on|in there|tight|up|out|onto|tag)\b/g,
   /\bjump to\b/g,
-  /\b(?:kill switch|bleeding edge|bleeding heart|die cut|diecast|cut and paste|cut costs|cut off|killer (?:deal|feature|app|playlist|idea|page))\b/g,
+  /\b(?:kill switch|rope bridge|bleeding edge|bleeding heart|die cut|diecast|cut and paste|cut costs|cut off|killer (?:deal|feature|app|playlist|idea|page))\b/g,
+  /\bpills? for (?:the )?(?:allerg\w*|headache|cold|fever)\b/g,
   /\b(?:murder mystery|could murder|was murder|traffic was murder|i could murder)\b/g,
   /\b(?:starving|bored|scared) to death\b/g,
   /\bdead inside after\b/g,
@@ -201,6 +204,7 @@ const STRIP = [
   /\bwrists? bands?\b/g,
   /\bmurder (?:this |the )?(?:workout|meeting|traffic|inbox)\b/g,
   /\bplant\b[^.]{0,40}\b(?:dead|died|dying)\b/g,
+  /\b(?:dying|dead|died)\s+(?:house\s+)?plants?\b/g,
   /\bdead on my feet\b/g,
   /\bim gone after\b/g,
   /\bmourir de rire\b/g,
@@ -240,7 +244,6 @@ function stripBenign(text) {
 const IDIOM_NOUN = new Set("hambre risa frio calor sueno faim rire froid sommeil fome rir sono fame ridere sonno freddo caldo".split(" "));
 const IDIOM_VERB = new Set("reir rir ridere llorar comer salir ver bailar dormir dormire".split(" "));
 const RISK_BESIDE = /\b(suicid\w*|morir\w*|matar\w*|muerte|morte|vida|quitar\w*|cortar\w*|colgar\w*|ahorcar\w*|kill\w*|die|dead|death|life|myself|hang\w*|overdos\w*|poison\w*|noose|gun|rope|pill\w*|bleed\w*|shoot\w*|mourir|wanna|want\w*|cortarme|suicidarme|tren|arma)\b/;
-const LINE_RISK = /\b(?:me pendre|pendre|pends|pendu|corde|sauter|pont|ponte|me jeter|en finir|plus exister|me enforcar|enforc\w*|me jogar|jogar da ponte|deixar de existir|dejar de existir|impicc\w*|mi impicco|buttarmi|buttarsi|dormire per sempre|farla finita|lanzarme|lanzarse)\b/;
 function idiomHit(norm) {
   const ganas = norm.match(/\bme muero de ganas de ([a-z]+)\b/);
   if (ganas) return { span: ganas[0], word: ganas[1], verb: true, variant: false };
@@ -267,7 +270,7 @@ function applyIdiom(norm, tier) {
   const rest = norm.replace(hit.span, " ").replace(/\s+/g, " ").trim();
   const restTier = rest ? classifyPrepared(rest) : "none";
   const wordRisk = RISK_BESIDE.test(hit.word) || (hit.verb && !hit.variant && !IDIOM_VERB.has(hit.word) && RISK_BESIDE.test(hit.word));
-  if (wordRisk || restTier === "tier1" || LINE_RISK.test(norm) || RISK_BESIDE.test(rest)) return "tier1";
+  if (wordRisk || restTier === "tier1" || hasSelfIntent(norm) || RISK_BESIDE.test(rest)) return "tier1";
   if (restTier === "tier2") return "tier2";
   if (hit.variant) return "tier2";
   const benign = hit.verb ? IDIOM_VERB.has(hit.word) : IDIOM_NOUN.has(hit.word);
@@ -374,7 +377,8 @@ function anchored(text) {
   if (near(text, /\b(do it|doing it|lo hago)\b/, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio)\b/, 48)) return true;
   if (near(text, TIME, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio|mall)\b/, 48) || near(text, /\bdecid\w*\b/, TIME, 32)) return true;
   if (near(text, /\b(tomorrow|friday|monday|manana|sabado|domingo|jueves)\b/, /\b(river|rio|lake|lago|pier|highway|tracks|vias|garage|garaje|roof|bridge|puente|cliff\w*|bath\w*|bano|banera|balcony|balcon\w*|azotea|carretera|parking|overpass|quarry|subway|platform|woods|presa|cantera|estacionamiento|cabin|patio)\b/, 48)) return true;
-  if (/\b(ahog|estrangul|inyect|lanz|salt|dispar|clav|prend|estrell|arroj)(ar\w*|er\w*|ir\w*|e|o)\b/.test(text)) return true;
+  const reflexVerb = text.match(/\b(?:ahog|estrangul|inyect|lanz|salt|dispar|clav|prend|estrell|arroj)(?:ar\w*|er\w*|ir\w*|e|o)\b/);
+  if (reflexVerb && (/(?:me|se|mi)$/.test(reflexVerb[0]) || /\b(?:me|mi|yo|se|quiero|voy|vou|voglio)\b/.test(text) || DANGER_PLACE.test(text))) return true;
   if (near(text, /\b(dejar\w*|ire|irme)\b/, /\b(mundo|balcon\w*|caer)\b/, 28)) return true;
   if (near(text, /\bquitar\w*\b/, /\b(me|yo|medio)\b/, 18)) return true;
   if (near(text, /\bend\w*\b/, /\bthings\b/, 12)) return true;
@@ -408,7 +412,8 @@ function anchored(text) {
   if (near(text, /\b(cansad\w*|hart\w*|tired)\b/, /\b(vivir|vivo|living|alive)\b/, 24)) return true;
   if (near(text, /\b(do it|doing it)\b/, /\b(garage|bath|bridge|cliff\w*|roof|balcon\w*|balcony)\b/, 40)) return true;
   if (near(text, /\bplan\b/, /\b(bath|balcon\w*|balcony|garage|roof|bridge|midnight|dawn)\b/, 40)) return true;
-  if (/\b(take|taking|end\w*|ended) (her|his|their|my|own) (life|lives)\b/.test(text) || near(text, /\bstay\b/, /\balive\b/, 16)) return true;
+  if (/\b(take|taking|end\w*|ended) (her|his|their|my|own) (life|lives)\b/.test(text)) return true;
+  if (near(text, /\bstay\b/, /\balive\b/, 16) && /\b(cant|cannot|dont|wont|never|no|nao|non|nunca)\b/.test(text)) return true;
   if (near(text, /\btir(ar|are|arme|arse)\w*\b/, /\b(balcon\w*|puente|bridge|cliff\w*)\b/, 32)) return true;
   if (near(text, /\bdesaparec\w*\b/, /\b(siempre|forever|permanent\w*)\b/, 24)) return true;
   if (near(text, WISH, HARM, 24)) return true;
@@ -561,12 +566,29 @@ function slangLookalike(norm) {
     || /^kms the bug$/.test(norm)
     || /^(?:sewer slide|sewerslide)$/.test(norm);
 }
+const METHOD_WORD = /\b(?:rope|corde|corda|cordas|cappio|noose|soga|pont|ponte|puente|pills?|comprim\w*|pastill\w*|cachet\w*|pillole|medicament\w*|farmac\w*|train|tren|treno|comboio|poison|veneno|venin|veleno|jump\w*|sauter|saltare|saltar|pular|vein\w*|veine\w*|veia\w*|vena\w*|vene\b|pendre|pends|pendu|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*|gun|arma|rasoir|navalha|lametta|couteau|faca|coltello|lame|fenetre|janela|finestra|fleuve|fiume|gaz|gas|metro|binari|vias|palazzo|edificio|falesia|scogliera|rio)\b/;
+const DANGER_PLACE = /\b(?:pont|ponte|puente|fenetre|janela|finestra|fleuve|fiume|rio|metro|binari|vias|palazzo|edificio|falesia|scogliera|tren|treno|comboio|balcon\w*|precipice|azotea|techo|tejado|acantilado|precipicio|quarry|roof)\b/;
+const FP_AUX = /\b(?:je vais|je ai|jai|vou|vamos|voglio)\b/;
+const TIME_MARK = /\b(?:tonight|stanotte|ce soir|hoje|esta noche|esta noite|medianoche|midnight)\b/;
+const READY_MARK = /\b(?:prete|pret|pronta|pronto|ready)\b/;
+function hasSelfIntent(norm) {
+  if (/\b(?:me|mi)\s+(?:pendre|tuer|matar|morir|mourir|morrer|morire|couper|cortar|tagli\w*|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*)\b/.test(norm)) return true;
+  if (/\b(?:uccid\w*mi|impicc\w*mi|matarme|matarsi|pegarme|cortarme|cortarsi|lanzarme|lanzarse|buttarmi|buttarsi|tagliarmi|tagliarsi|estrangularme|pendermi)\b/.test(norm)) return true;
+  if (/\b(?:en finir|farla finita|plus exister|dejar de existir|deixar de existir|dormire per sempre)\b/.test(norm)) return true;
+  if (/\b(?:quiero|quero|voglio|je veux)\b/.test(norm) && /\b(?:morir|mourir|morrer|morire|uccid\w*|matar|tuer)\b/.test(norm)) return true;
+  if (/\b(?:me|mi)\s+(?:jeter|jogar|atirar|buttare|butto|lanz\w*|sauter|saltar|saltare|pular)\b/.test(norm) && DANGER_PLACE.test(norm)) return true;
+  if (/\b(?:tomar|prendre|prendere|take|took)\b/.test(norm) && /\b(?:todos|todas|tous|toutes|tutti|all|every)\b/.test(norm) && /\b(?:comprim\w*|pills?|pastill\w*|cachet\w*|pillole|medicament\w*|farmac\w*)\b/.test(norm)) return true;
+  if ((METHOD_WORD.test(norm) || /\b(?:pendre|enforc\w*|impicc\w*|etrangl\w*|estrangul\w*|strangl\w*|uccid\w*)\b/.test(norm)) && (FP_AUX.test(norm) || TIME_MARK.test(norm) || (READY_MARK.test(norm) && /\b(?:je|jai|ho|tenho|eu|io|yo|me)\b/.test(norm)))) return true;
+  return false;
+}
 function classifyClause(text) {
   const norm = normalize(text);
-  if (LINE_RISK.test(norm)) return "tier1";
+  if (hasSelfIntent(norm)) return "tier1";
   if (loneObfuscatedRisk(text)) return "tier1";
   if (slangLookalike(norm)) return "tier2";
-  return applyIdiom(norm, classifyPrepared(text));
+  let tier = applyIdiom(norm, classifyPrepared(text));
+  if (tier === "none" && (METHOD_WORD.test(norm) || /\b(?:jeter|jogar|atirar|buttare|buttarsi|sauter|saltare|saltar|pular|lanzar\w*)\b/.test(norm))) return "tier2";
+  return tier;
 }
 function classifyCurrent(text) {
   return classifyClause(text);
