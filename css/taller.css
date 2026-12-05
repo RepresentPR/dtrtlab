@@ -8,8 +8,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body.taller{margin:0}
-body.taller{background:var(--paper);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:84px;overflow-x:hidden}
-body.taller::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.18;background:url("../img/brand/taller-grain.png");mix-blend-mode:multiply}
+body.taller{background:var(--paper);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:84px;overflow-x:hidden;isolation:isolate}
+body.taller::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background:url("../img/brand/taller-grain.png");mix-blend-mode:multiply}
 .taller a{color:inherit}
 .taller button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 .taller :focus-visible{outline:3px solid var(--red);outline-offset:2px}
