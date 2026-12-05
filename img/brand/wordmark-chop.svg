@@ -1,22 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" >
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" role="img">
   <title>DTRT chop — a letterpress stamp with a five-point star</title>
   <rect x="3.5" y="3.5" width="73" height="89" fill="none" stroke="#16120C" stroke-width="3"/>
   <rect x="8.5" y="8.5" width="63" height="79" fill="none" stroke="#16120C" stroke-width="1"/>
   <path d="M40.00,12.00 45.17,26.88 60.92,27.20 48.37,36.72 52.93,51.80 40.00,42.80 27.07,51.80 31.63,36.72 19.08,27.20 34.83,26.88Z" fill="#16120C"/>
-  <g fill="#16120C" transform="translate(12 70)">
-    <rect x="0" y="0" width="2.2" height="12"/>
-    <rect x="0" y="0" width="8" height="2.2"/>
-    <rect x="0" y="9.8" width="8" height="2.2"/>
-    <rect x="7.2" y="2" width="2.2" height="8"/>
-    <rect x="14" y="0" width="10" height="2.2"/>
-    <rect x="17.9" y="0" width="2.2" height="12"/>
-    <rect x="28" y="0" width="2.2" height="12"/>
-    <rect x="28" y="0" width="8" height="2.2"/>
-    <rect x="34" y="0" width="2.2" height="6"/>
-    <rect x="28" y="4.8" width="8" height="2.2"/>
-    <rect x="33.2" y="7" width="2.2" height="5" transform="rotate(28 34.3 7)"/>
-    <rect x="42" y="0" width="10" height="2.2"/>
-    <rect x="45.9" y="0" width="2.2" height="12"/>
+  <g fill="#16120C">
+    <path fill-rule="evenodd" d="M12 68 h4.2 a4.2 6 0 0 1 0 12 H12 Z M14.6 70.6 h1.6 a1.6 3.4 0 0 1 0 6.8 h-1.6 z"/>
+    <path d="M25.2 68 h10 v2.6 h-3.7 V80 h-2.6 v-9.4 h-3.7 z"/>
+    <path d="M39.4 68 h8.6 v2.6 h-6 v2.4 h5.6 v2.6 h-3.05 L47.8 80 h-3.15 L41.8 75.6 V80 h-2.4 z"/>
+    <path d="M52.8 68 h10 v2.6 h-3.7 V80 h-2.6 v-9.4 h-3.7 z"/>
   </g>
 </svg>
