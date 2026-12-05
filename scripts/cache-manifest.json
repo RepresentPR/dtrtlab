@@ -66,7 +66,7 @@
   },
   "css/golive-nav.css": {
     "hash": "3853824ae39ad46c075b64410d6a32737a0599521226fc1b6dfbe22a85d54952",
-    "key": "20261127h8"
+    "key": null
   },
   "css/growth-home.css": {
     "hash": "949545d462886b77121d2c6df753db6f9475a5f5765101bde81a5494a348ca9c",
@@ -123,6 +123,10 @@
   "css/socials.css": {
     "hash": "9270542f7fad5bed402ab02205a10f58dad91709e971aabbadf4e63ed4fc3fb9",
     "key": "20261115-socials3"
+  },
+  "css/taller.css": {
+    "hash": "0dd20cfe3ac6a71bc8fb0e272a3d1c2cb6b3d1028f205b4c11702ea2f8267879",
+    "key": "20261204t1"
   },
   "css/theme-a.css": {
     "hash": "6772b334a3dbf2e3ede4d2faee78c111676fdd347fc0f590038700d8ee7d6c8c",
@@ -243,6 +247,10 @@
   "js/scene-nav.js": {
     "hash": "1889c2d6e91c292f9968bf6406447f751ef2b095226cc1d1ef000ce88a03c61d",
     "key": "20261204es1"
+  },
+  "js/taller-press.js": {
+    "hash": "0c64568947c1bff10ec9e07fe44c3818259ab657ef433d6ddcc88e6058cc1aac",
+    "key": "20261204t1"
   },
   "js/visit.js": {
     "hash": "8141678ea83a5452f0ffa93f10ede89689d063f4a0a0fec77df0775f66013742",
