@@ -139,3 +139,63 @@ test('library homepage: no 988 copy and no link is covered by the Instagram/Shop
     fs.rmSync(staged, { recursive: true, force: true });
   }
 });
+
+
+const PATHS = [
+  { pagePath: '/', fromY: 2277, toY: 2320, href: '/gallery/#stop-04', label: 'See it · A creator hub' },
+  { pagePath: '/es/', fromY: 1040, toY: 1120, href: '/es/gallery/#stop-10', label: 'Verlo · Una cara nueva' }
+];
+
+test('library homepage: incremental scroll then idle does not leave the dock over journal links (EN 2277-2320, ES 1040-1120)', async (t) => {
+  if (!needBrowser(t)) return;
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-dock-inc-'));
+  let browser, server;
+  try {
+    stage(staged);
+    browser = await playwright.chromium.launch();
+    const started = await start(staged);
+    server = started.server;
+    const local = started.origin;
+    const problems = [];
+    for (const spec of PATHS) {
+      const ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        reducedMotion: 'no-preference'
+      });
+      const page = await ctx.newPage();
+      await page.goto(local + spec.pagePath, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts && document.fonts.ready);
+      await page.waitForSelector('#community-form');
+      await page.waitForFunction(() => document.querySelectorAll('.dtrt-crisis-field, #dtrt-crisis-root').length > 0);
+      // Reach the start Y from the top so the dock first hides, then wait out the 0.28s slide.
+      await page.evaluate((y) => window.scrollTo(0, y), spec.fromY);
+      await page.waitForTimeout(400);
+      // Incremental steps with a settle longer than the transform, then 1s idle at the end.
+      for (let y = spec.fromY; y <= spec.toY; y += 8) {
+        await page.evaluate((yy) => window.scrollTo(0, yy), y);
+        await page.waitForTimeout(400);
+      }
+      if ((spec.toY - spec.fromY) % 8 !== 0) {
+        await page.evaluate((yy) => window.scrollTo(0, yy), spec.toY);
+        await page.waitForTimeout(400);
+      }
+      await page.waitForTimeout(1000);
+      const snap = await page.evaluate(inPage);
+      const hit = snap.hits.find((h) => (h.href || '').includes(spec.href.replace(/^\/es/, '')) || (h.text || '').toLowerCase().includes(spec.label.split(' · ')[1].toLowerCase()) || (h.href || '').includes('#stop-'));
+      const covered = snap.hits.filter((h) => /see it|verlo|ver la p/i.test(h.text || '') || (h.href || '').includes('#stop-') || (h.href || '').includes(spec.href));
+      if (snap.hits.length) {
+        problems.push(`${spec.pagePath} after incremental ${spec.fromY}->${spec.toY} (idle 1s, scrollY ${snap.scrollY}, dockAway=${snap.dockAway}): ` +
+          snap.hits.map((h) => `${h.text} ${h.href}`).join('; '));
+      }
+      await ctx.close();
+    }
+    assert.deepEqual(problems, [], problems.join('\n'));
+  } finally {
+    const guard = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 5000).unref())]);
+    if (browser) await guard(browser.close());
+    try { server && server.closeAllConnections?.(); } catch {}
+    try { server && server.close(); } catch {}
+    fs.rmSync(staged, { recursive: true, force: true });
+  }
+});

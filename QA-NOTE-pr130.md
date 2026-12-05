@@ -1,6 +1,6 @@
 # QA-NOTE — PR #130 library homepage dock fix (2026-12-05)
 
-FIXED the 390 Instagram/Shop dock covering journal links and in-form 988 links on the library homepage (English and Spanish). Proof: js/library-dock.js, css/library.css, index.html, index.es.html, and scripts/library-dock.test.cjs.
+FIXED the 390 Instagram/Shop dock covering journal links and in-form 988 links on the library homepage (English and Spanish), including the path-dependent mid-scroll miss after the dock had already hidden. The rest band is now computed from layout size and CSS bottom/right, not a mid-transition transform rect. Proof: js/library-dock.js, css/library.css, index.html, index.es.html, and scripts/library-dock.test.cjs.
 
 READY for QA. Same proof as above: js/library-dock.js, css/library.css, index.html, index.es.html, and scripts/library-dock.test.cjs.
 
