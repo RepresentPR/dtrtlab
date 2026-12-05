@@ -111,3 +111,21 @@
   .lib .rm-grid,.lib .j-feed,.lib .r-list{max-width:min(1100px,calc(100vw - var(--pad) - 340px))}
   .lib .music .soon-box{max-width:min(1004px,calc(100vw - var(--pad) * 2 - 340px))}
 }
+
+/* Keep in-page jumps and last-screen content clear of the fixed Instagram/Shop bar. */
+html:has(body.lib){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+@media (max-width:899px){
+  body.taller.lib{padding-bottom:calc(140px + env(safe-area-inset-bottom, 0px))}
+  .lib .community{padding-bottom:12px}
+  .lib #dtrt-crisis-root{margin-bottom:24px}
+}
+/* Slide the dock away when JS adds .dock-away (form in view, field focused, or a link in the band). */
+body.lib .dock{transition:transform .28s ease, opacity .2s ease}
+body.lib.dock-away .dock{transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none}
+@media (min-width:900px){
+  html:has(body.lib){scroll-padding-bottom:24px}
+  body.lib.dock-away .dock{transform:translateY(calc(100% + 40px))}
+}
+@media (prefers-reduced-motion:reduce){
+  body.lib .dock{transition:none}
+}
