@@ -87,6 +87,9 @@ test.describe('baked static site', () => {
     assert.ok(rels.includes('es/contact.html') || rels.includes('es/contact/index.html'), 'es contact');
     assert.ok(rels.includes('es/legal/privacy.html'), 'es privacy');
     assert.ok(rels.includes('es/clips/index.html'), 'es clips hobby copy');
+    assert.ok(rels.includes('es/gallery/index.html'), 'es gallery');
+    assert.ok(rels.includes('es/books/index.html'), 'es books');
+    assert.ok(rels.includes('es/books/afterlight/01/index.html'), 'es afterlight ch1');
     const esPages = rels.filter((r) => r.startsWith('es/') && r.endsWith('.html'));
     const bad = [];
     for (const rel of esPages) {
