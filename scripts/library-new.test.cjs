@@ -105,7 +105,7 @@ for (const [lang, file] of PAGES) {
   test(`${file}: "Tap one" picture path uses existing photos, real links, and no counts, scarcity or proof`, () => {
     const html = read(file);
     const sec = html.slice(html.indexOf('<section class="rooms"'), html.indexOf('</section>', html.indexOf('<section class="rooms"')));
-    const tiles = [...sec.matchAll(/<li class="st st-(\w+)"><a href="([^"]+)"><img src="([^"?]+)(?:\?[^"]*)?"[^>]*alt=""[^>]*><span class="st-lab">([^<]+)<\/span>/g)];
+    const tiles = [...sec.matchAll(/<li class="st st-(\w+)"><a href="([^"]+)"><img src="([^"?]+)(?:\?[^"]*)?"[^>]*alt="[^"]*"[^>]*><span class="st-lab">([^<]+)<\/span>/g)];
     assert.equal(tiles.length, 4, 'four picture tiles');
     for (const [, , href, img, label] of tiles) {
       assert.ok(fs.existsSync(path.join(root, img)), `photo exists: ${img}`);
@@ -122,6 +122,26 @@ for (const [lang, file] of PAGES) {
     const copy = sec.replace(/<[^>]+>/g, ' ');
     assert.ok(!/\b(only|left|hurry|limited|selling fast|viewing|watching|people are|solo|quedan|últimos|apúrate)\b/i.test(copy), 'no scarcity or live-count wording');
     assert.ok(!/\d+\s*(people|visitors|personas|visitantes)/i.test(copy), 'no invented counts');
+  });
+
+  test(`${file}: the four Tap-one tile photos have meaningful alt text`, () => {
+    const html = read(file);
+    const tiles = [...html.matchAll(/<li class="st st-(\w+)"><a href="[^"]*"><img [^>]*alt="([^"]*)"/g)];
+    assert.equal(tiles.length, 4, 'four picture tiles');
+    for (const [, name, alt] of tiles) {
+      assert.ok(alt && alt.trim().length > 8, `${name} alt is more than a label`);
+    }
+    if (lang === 'en') {
+      assert.ok(tiles.some(([, n, a]) => n === 'journal' && /Ian/.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'books' && /radio/i.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'gallery' && /homepage|Taller/i.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'share' && /Ian/.test(a)));
+    } else {
+      assert.ok(tiles.some(([, n, a]) => n === 'journal' && /Ian/.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'books' && /radio/i.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'gallery' && /dtrtlab|Taller/i.test(a)));
+      assert.ok(tiles.some(([, n, a]) => n === 'share' && /Ian/.test(a)));
+    }
   });
 
   test(`${file}: no inline styles and no personal location in the new copy`, () => {
@@ -185,6 +205,77 @@ test('browser: New mark appears only near the entry date, at 390, EN and ES, wit
         if (errs.length) problems.push(`${pagePath}: page errors ${errs.join('|')}`);
         await ctx.close();
       }
+    }
+    assert.deepEqual(problems, [], problems.join('\n'));
+  } finally {
+    const guard = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 5000).unref())]);
+    if (browser) await guard(browser.close());
+    try { server && server.closeAllConnections?.(); } catch {}
+    try { server && server.close(); } catch {}
+    fs.rmSync(staged, { recursive: true, force: true });
+  }
+});
+
+
+test('browser: Investigación stays one word in the Más cuartos tile at 360 and 390, with no overflow', async (t) => {
+  if (!playwright) {
+    if (process.env.FIX7_REQUIRE_BROWSER === '1') assert.fail('Playwright/Chromium not available but FIX7_REQUIRE_BROWSER=1');
+    t.skip('playwright not installed (CI sets FIX7_REQUIRE_BROWSER=1)');
+    return;
+  }
+  const { stage } = require('./stage-site.cjs');
+  const { start } = require('./fix7/server.cjs');
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-word-'));
+  let browser, server;
+  try {
+    stage(staged);
+    browser = await playwright.chromium.launch();
+    const started = await start(staged);
+    server = started.server;
+    const problems = [];
+    for (const width of [360, 390]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await page.goto(started.origin + '/es/', { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts && document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const lab = document.querySelector('.rm-more .rm-research .rm-lab');
+        if (!lab) return { missing: true };
+        const text = (lab.textContent || '').replace(/\s+/g, ' ').trim();
+        const lines = [];
+        if (lab.firstChild && lab.firstChild.nodeType === 3) {
+          const range = document.createRange();
+          let cur = '', lastTop = null;
+          for (let i = 0; i < text.length; i++) {
+            range.setStart(lab.firstChild, i);
+            range.setEnd(lab.firstChild, i + 1);
+            const box = range.getBoundingClientRect();
+            if (lastTop !== null && Math.abs(box.top - lastTop) > 2) {
+              lines.push(cur);
+              cur = '';
+            }
+            cur += text[i];
+            lastTop = box.top;
+          }
+          if (cur) lines.push(cur);
+        } else {
+          lines.push(text);
+        }
+        return {
+          text,
+          lines,
+          over: lab.scrollWidth - lab.clientWidth,
+          pageOver: document.documentElement.scrollWidth - innerWidth
+        };
+      });
+      if (r.missing) problems.push(`/es/ @${width}: Investigación label missing`);
+      else {
+        if (r.text !== 'Investigación') problems.push(`/es/ @${width}: label is ${r.text}`);
+        if (r.lines.length !== 1) problems.push(`/es/ @${width}: mid-word break ${JSON.stringify(r.lines)}`);
+        if (r.over > 0) problems.push(`/es/ @${width}: label overflow ${r.over}px`);
+        if (width >= 390 && r.pageOver > 0) problems.push(`/es/ @${width}: page overflow ${r.pageOver}px`);
+      }
+      await ctx.close();
     }
     assert.deepEqual(problems, [], problems.join('\n'));
   } finally {

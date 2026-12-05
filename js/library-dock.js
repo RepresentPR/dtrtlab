@@ -1,6 +1,7 @@
-/* Library homepage: keep the Instagram/Shop dock from covering links or 988.
+/* Library homepage: keep the Instagram/Shop dock from covering links, 988,
+   New/Nuevo pills, or other badges.
    Hides (slides away) the dock while #community is in view, while a form field
-   is focused, or while any other link/button would sit under the dock band.
+   is focused, or while any link, button, pill or badge would sit under the dock band.
    The rest band is computed from layout (offset size + CSS bottom/right), never
    from a mid-transition getBoundingClientRect. External file (CSP script-src 'self'). */
 (function () {
@@ -42,7 +43,7 @@
     if (formInView || fieldFocus) return true;
     var band = restingBand();
     if (band.width < 2 || band.height < 2) return false;
-    var nodes = document.querySelectorAll('a[href], button, [role="button"], .dtrt-crisis-field, .dtrt-crisis-line, #dtrt-crisis-root');
+    var nodes = document.querySelectorAll('a[href], button, [role="button"], .dtrt-crisis-field, .dtrt-crisis-line, #dtrt-crisis-root, .new, .rm-st, .j-entry time');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (dock.contains(el)) continue;

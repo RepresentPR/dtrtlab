@@ -14,7 +14,7 @@
 .rm a:hover,.rm a:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .rm a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .rm-ic{display:block;width:60px;height:60px}
-.rm-lab{display:block;font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;letter-spacing:-.02em;line-height:1;overflow-wrap:anywhere}
+.rm-lab{display:block;font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;letter-spacing:-.02em;line-height:1.1;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .rm-sub{display:block;font-size:16px;line-height:1.3}
 .rm-st{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;align-self:flex-start;font-family:"Anybody",sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px 4px 6px;border:1.5px solid currentColor;border-radius:999px}
 .rm-st .ic{width:16px;height:16px}
@@ -119,7 +119,7 @@ html:has(body.lib){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,
   .lib .community{padding-bottom:12px}
   .lib #dtrt-crisis-root{margin-bottom:24px}
 }
-/* Slide the dock away when JS adds .dock-away (form in view, field focused, or a link in the band). */
+/* Slide the dock away when JS adds .dock-away (form in view, field focused, or a link, pill or badge in the band). */
 body.lib .dock{transition:transform .28s ease, opacity .2s ease}
 body.lib.dock-away .dock{transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none}
 @media (min-width:900px){
@@ -159,9 +159,12 @@ body.lib.dock-away .dock{transform:translateY(calc(100% + 16px));opacity:0;point
 .more-rooms{margin:26px var(--pad) 12px;font-family:"Anybody",sans-serif;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .rm-more .rm-shop{grid-column:1/-1}
 .rm-more a{min-height:120px}
+.rm-more .rm-lab{font-size:20px;letter-spacing:-.03em}
+@media (max-width:379px){.rm-more .rm-lab{font-size:17px;letter-spacing:-.04em}}
 @media (min-width:640px){
   .st-grid{grid-template-columns:repeat(4,1fr)}
   .rm-more .rm-shop{grid-column:auto}
+  .rm-more .rm-lab{font-size:26px;letter-spacing:-.02em}
 }
 @media (min-width:900px){
   .lib .st-grid,.lib .more-rooms{max-width:min(1100px,calc(100vw - var(--pad) - 340px))}

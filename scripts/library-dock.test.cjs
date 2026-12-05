@@ -1,6 +1,7 @@
-// Library homepage: the Instagram/Shop dock must not cover a link or any 988
-// copy at 390, at any scroll position. Skips when Playwright is missing
-// (same pattern as fix7-browser.test.cjs; CI does not require the browser).
+// Library homepage: the Instagram/Shop dock must not cover a link, any 988
+// copy, a New/Nuevo pill, or another badge at 390, at any scroll position.
+// Skips when Playwright is missing (same pattern as fix7-browser.test.cjs;
+// CI does not require the browser).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -40,7 +41,7 @@ const inPage = () => {
   })();
   const hits = [];
   const crisis = [];
-  const sel = 'a[href], button, [role="button"]';
+  const sel = 'a[href], button, [role="button"], .new, .rm-st, .j-entry time';
   for (const el of document.querySelectorAll(sel)) {
     if (dock && dock.contains(el)) continue;
     const cs = getComputedStyle(el);
@@ -69,7 +70,7 @@ const inPage = () => {
   };
 };
 
-test('library homepage: no 988 copy and no link is covered by the Instagram/Shop dock at 390, across scroll positions (EN and ES)', async (t) => {
+test('library homepage: no 988 copy, link, New pill or badge is covered by the Instagram/Shop dock at 390, across scroll positions (EN and ES)', async (t) => {
   if (!needBrowser(t)) return;
   const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-dock-'));
   let browser, server;
@@ -92,8 +93,12 @@ test('library homepage: no 988 copy and no link is covered by the Instagram/Shop
       await page.evaluate(() => document.fonts && document.fonts.ready);
       await page.waitForSelector('#community-form');
       await page.waitForFunction(() => document.querySelectorAll('.dtrt-crisis-field, #dtrt-crisis-root').length > 0);
+      await page.waitForSelector('.j-entry .new');
       const maxY = await page.evaluate(() => Math.max(0, document.documentElement.scrollHeight - innerHeight));
       const positions = new Set([0, Math.min(2277, maxY), Math.min(2346, maxY), Math.min(3518, maxY), Math.min(4691, maxY), maxY]);
+      for (let y of [988, 1000, 1028, 1040, 1080, 1188, 1200, 1226, 1228, 1388, 1400, 1426, 1440]) {
+        positions.add(Math.min(y, maxY));
+      }
       for (let y = 0; y <= maxY; y += 80) positions.add(y);
       for (const y of [...positions].sort((a, b) => a - b)) {
         await page.evaluate((yy) => window.scrollTo(0, yy), y);
