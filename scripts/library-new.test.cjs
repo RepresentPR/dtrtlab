@@ -158,7 +158,8 @@ test('library.css: new pieces honor reduced motion and the New mark stays hidden
   const rm = css.split('@media (prefers-reduced-motion:reduce){').slice(1).join('\n');
   assert.ok(/\.st a\{transition:none\}/.test(rm), 'tile transition off');
   assert.ok(/\.st a:hover[^}]*transform:none/.test(rm), 'tile hover motion off');
-  assert.ok(!/@keyframes|animation:/.test(css.slice(css.indexOf('Evoir lessons'))), 'no animation in the new block');
+  assert.ok(/@keyframes latest-new-glow/.test(css), 'NEW pill glow is in the stylesheet');
+  assert.ok(/\.lib \.latest \.new\{[^}]*animation:\s*none/.test(rm), 'NEW pill glow is off when motion is reduced');
 });
 
 test('browser: New mark appears only near the entry date, at 390, EN and ES, with reduced motion', async (t) => {
@@ -216,6 +217,46 @@ test('browser: New mark appears only near the entry date, at 390, EN and ES, wit
   }
 });
 
+
+test('browser: homepage has no horizontal overflow at 360, 390 and 1440, EN and ES', async (t) => {
+  if (!playwright) {
+    if (process.env.FIX7_REQUIRE_BROWSER === '1') assert.fail('Playwright/Chromium not available but FIX7_REQUIRE_BROWSER=1');
+    t.skip('playwright not installed (CI sets FIX7_REQUIRE_BROWSER=1)');
+    return;
+  }
+  const { stage } = require('./stage-site.cjs');
+  const { start } = require('./fix7/server.cjs');
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'dtrt-over-'));
+  let browser, server;
+  try {
+    stage(staged);
+    browser = await playwright.chromium.launch();
+    const started = await start(staged);
+    server = started.server;
+    const problems = [];
+    for (const pagePath of ['/', '/es/']) {
+      for (const [width, height] of [[360, 844], [390, 844], [1440, 900]]) {
+        const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+        const page = await ctx.newPage();
+        await page.goto(started.origin + pagePath, { waitUntil: 'networkidle' });
+        await page.evaluate(() => document.fonts && document.fonts.ready);
+        const r = await page.evaluate(() => ({
+          sw: document.documentElement.scrollWidth,
+          vw: innerWidth
+        }));
+        if (r.sw > r.vw) problems.push(`${pagePath} @${width}: scrollWidth ${r.sw} > innerWidth ${r.vw} (${r.sw - r.vw}px overflow)`);
+        await ctx.close();
+      }
+    }
+    assert.deepEqual(problems, [], problems.join('\n'));
+  } finally {
+    const guard = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 5000).unref())]);
+    if (browser) await guard(browser.close());
+    try { server && server.closeAllConnections?.(); } catch {}
+    try { server && server.close(); } catch {}
+    fs.rmSync(staged, { recursive: true, force: true });
+  }
+});
 
 test('browser: Investigación stays one word in the Más cuartos tile at 360 and 390, with no overflow', async (t) => {
   if (!playwright) {
