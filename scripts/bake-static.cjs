@@ -45,7 +45,7 @@ const LIVE_PUBLIC_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DTRT Lab</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dtrtlab.goatcounter.com https://gc.zgo.at; font-src 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; script-src 'self' https://gc.zgo.at https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dtrtlab.goatcounter.com https://gc.zgo.at https://cloudflareinsights.com; font-src 'self'; form-action 'self'">
   <meta name="description" content="Public Lab results live at /lab.html.">
   <link rel="canonical" href="https://dtrtlab.com/lab.html">
   ${ICON_LINKS}
@@ -489,6 +489,32 @@ function collectInlineHashes(html) {
   return hashes;
 }
 
+function ensureCspSource(csp, directive, origin) {
+  const re = new RegExp('(' + directive + '\\s+)([^;]*)', 'i');
+  if (re.test(csp)) {
+    return csp.replace(re, (m, start, rest) => {
+      const toks = rest.trim().split(/\s+/).filter(Boolean);
+      if (toks.includes(origin)) return m;
+      return start + rest.trim() + (rest.trim() ? ' ' : '') + origin;
+    });
+  }
+  return String(csp).replace(/\s*;\s*$/, '') + '; ' + directive + " 'self' " + origin;
+}
+
+function applyInsightsOriginsToMeta(html) {
+  return String(html).replace(/<meta\b[^>]*http-equiv\s*=\s*(["']?)Content-Security-Policy\1[^>]*>/gi, (tag) => {
+    const cm = tag.match(/\bcontent\s*=\s*(["'])([\s\S]*?)\1/i);
+    if (!cm) return tag;
+    let csp = cm[2];
+    const scriptSrc = (csp.match(/script-src\s+([^;]*)/i) || [null, ''])[1];
+    // Leave first-party-only policies (the /live dashboard) unchanged.
+    if (scriptSrc && !/https?:/.test(scriptSrc)) return tag;
+    csp = ensureCspSource(csp, 'script-src', 'https://static.cloudflareinsights.com');
+    csp = ensureCspSource(csp, 'connect-src', 'https://cloudflareinsights.com');
+    return tag.replace(cm[0], 'content=' + cm[1] + csp + cm[1]);
+  });
+}
+
 function addHashesToMetaCsp(html, hashes) {
   if (!hashes.length) return html;
   return String(html).replace(/<meta\b[^>]*http-equiv\s*=\s*(["']?)Content-Security-Policy\1[^>]*>/gi, (tag) => {
@@ -740,6 +766,7 @@ function bakeHtmlFile(dest, rel, opts) {
   let html = fs.readFileSync(file, 'utf8');
   html = withCrisisBody(html, opts);
   html = addHashesToMetaCsp(html, collectInlineHashes(html));
+  html = applyInsightsOriginsToMeta(html, rel);
   fs.writeFileSync(file, html);
 }
 

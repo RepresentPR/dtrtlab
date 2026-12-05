@@ -78,6 +78,8 @@ test('repo worker CSP and _headers tokenize with no invalid sources', () => {
     assert.equal(worker, csp, 'repo worker CSP must match repo _headers CSP');
     assert.doesNotMatch(csp, /sha256-duy948QgcdRwtr9oZlr\/zpDTE4RwK8GzYwwl5PbPFVw/);
     assert.match(csp, /'sha256-u\+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk='/);
+    assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+    assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
   }
 });
 
@@ -94,6 +96,8 @@ test('staged _headers and every HTML meta CSP tokenize with no invalid sources',
       const src = (csp.match(/script-src\s+([^;]+)/i) || [null, ''])[1];
       assert.match(src, /'sha256-u\+Ir5srpOjB5YVEKYDQ0YSqmuuWj5ibAvxH5tdVjMGk='/);
       assert.doesNotMatch(src, /sha256-duy948QgcdRwtr9oZlr\/zpDTE4RwK8GzYwwl5PbPFVw/);
+      assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
+      assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
     }
     const { bundle } = require('./cf-pages-bundle.cjs');
     const berrs = bundle(staged);
@@ -112,6 +116,15 @@ test('staged _headers and every HTML meta CSP tokenize with no invalid sources',
         metas += 1;
         const a = auditCsp(csp, rel + ' meta');
         errors.push(...a.errors);
+        const scriptSrc = (csp.match(/script-src\s+([^;]*)/i) || [null, ''])[1] || '';
+        const firstPartyOnly = scriptSrc && !/https?:/.test(scriptSrc);
+        if (scriptSrc && !firstPartyOnly) {
+          assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/, rel + ' meta must allow the Cloudflare insights beacon');
+          assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/, rel + ' meta must allow Cloudflare insights connects');
+        }
+        if (firstPartyOnly) {
+          assert.doesNotMatch(csp, /cloudflareinsights/, rel + ' first-party CSP must stay first-party');
+        }
       }
     }
     assert.ok(metas > 10, 'expected meta CSPs on staged HTML');
