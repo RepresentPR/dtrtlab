@@ -28,6 +28,10 @@ function loadExclude(root = ROOT) {
   return parseList(yml, 'exclude');
 }
 
+function globRe(pat) {
+  return new RegExp('^' + String(pat).split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
+}
+
 function isExcluded(rel, entries) {
   const norm = rel.split(path.sep).join('/');
   if (norm.endsWith('/.gitkeep') || norm === '.gitkeep') return true;
@@ -36,6 +40,7 @@ function isExcluded(rel, entries) {
   for (const raw of entries) {
     const e = String(raw).replace(/\/$/, '');
     if (norm === e || norm.startsWith(e + '/')) return true;
+    if (e.includes('*') && globRe(e).test(norm)) return true;
   }
   return false;
 }
