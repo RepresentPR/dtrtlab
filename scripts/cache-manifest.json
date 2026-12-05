@@ -97,8 +97,8 @@
     "key": "20261204csp2"
   },
   "css/library.css": {
-    "hash": "9ba1c314f5fe5f067ef3820a1414f4a47a8a593f8542699ad4efcc2153bed4ed",
-    "key": "20261205lh3"
+    "hash": "358343dc55b5deba6332d8004b5999b800ebccc0706837e2601a2ed9182f9c9b",
+    "key": "20261205ev3"
   },
   "css/live-extras.css": {
     "hash": "83770448d3d3b174ef726cf4a7248275ed5e13f23d2802d5f84a12ec35a2fae1",
@@ -234,6 +234,10 @@
   "js/library-dock.js": {
     "hash": "0dc79b9188d0a5705f4ac3ebfc38dc7016a76168df45fd33d9365622a7a61a05",
     "key": "20261205lh5"
+  },
+  "js/library-new.js": {
+    "hash": "70bbf14d2cc796b4cf71784300831b2c4e92d3bc2936b5c4c99b24d62eb08fd2",
+    "key": "20261205ev1"
   },
   "js/live-extras.js": {
     "hash": "44adaaeb98880c285655876f86c90d45728f0532a58dceb796470e6bdb17096e",
