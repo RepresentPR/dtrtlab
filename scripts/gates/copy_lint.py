@@ -144,6 +144,7 @@ FICTION_PATHS = (
     re.compile(r"^game\.html$"),
     re.compile(r"^worlds\.html$"),
     re.compile(r"^stories/afterlight/"),
+    re.compile(r"^books/afterlight/"),
     re.compile(r"^content/afterlight\.json$"),
     re.compile(r"^content/product\.json$"),
     re.compile(r"^media\.html$"),

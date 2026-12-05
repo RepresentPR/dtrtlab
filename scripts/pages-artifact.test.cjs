@@ -31,6 +31,16 @@ test.before(() => {
   assert.ok(rels.includes('.well-known/security.txt'));
   assert.ok(rels.includes('CNAME'));
   assert.ok(rels.includes('live/index.html'));
+  assert.ok(rels.includes('gallery/index.html'), 'gallery is in the staged artifact');
+  assert.ok(rels.includes('es/gallery/index.html'), 'ES gallery is baked to /es/gallery/');
+  assert.ok(rels.includes('books/index.html'), 'books is in the staged artifact');
+  assert.ok(rels.includes('es/books/index.html'), 'ES books is baked to /es/books/');
+  assert.ok(rels.includes('books/afterlight/01/index.html'), 'Afterlight chapter 1 is in the staged artifact');
+  assert.ok(rels.includes('es/books/afterlight/01/index.html'), 'ES Afterlight chapter 1 is baked to /es/');
+  assert.ok(rels.includes('img/walk/face-01-390.webp'), 'gallery face images are in the staged artifact');
+  assert.ok(rels.includes('css/memory-walk.css'));
+  assert.ok(rels.includes('js/memory-walk.js'));
+  assert.ok(rels.includes('js/reader.js'));
 });
 
 test('deploy artifact contains no docs and no retired bot handle', () => {

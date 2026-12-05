@@ -21,6 +21,7 @@ const FICTION_PATHS = [
   /^worlds\.html$/,
   /^game\.html$/,
   /^stories\/afterlight\//,
+  /^books\/afterlight\//,
   /^content\/afterlight\.json$/,
   /^content\/product\.json$/, // the AFTERLIGHT game product record
   /^css\/afterlight\.css$/,
