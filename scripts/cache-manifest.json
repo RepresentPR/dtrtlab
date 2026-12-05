@@ -96,6 +96,10 @@
     "hash": "ca0d91d341de69fa9f941c1f82f38266202a76365b0218a6fe5177a09471d668",
     "key": "20261204csp2"
   },
+  "css/library.css": {
+    "hash": "9ba1c314f5fe5f067ef3820a1414f4a47a8a593f8542699ad4efcc2153bed4ed",
+    "key": "20261205lh3"
+  },
   "css/live-extras.css": {
     "hash": "83770448d3d3b174ef726cf4a7248275ed5e13f23d2802d5f84a12ec35a2fae1",
     "key": "1"
@@ -106,7 +110,10 @@
   },
   "css/memory-walk.css": {
     "hash": "670c0c37be4e1f2fb554daed45e764e4df062914c468b951b7b50c319f4099c5",
-    "key": "20261205mw4"
+    "key": [
+      "20261205hf1",
+      "20261205mw4"
+    ]
   },
   "css/mercado.css": {
     "hash": "512a888735443a727e9e697743513e3945b017da33fb8b164eb36babf5994b4f",
@@ -129,8 +136,8 @@
     "key": "20261115-socials3"
   },
   "css/taller.css": {
-    "hash": "0dd20cfe3ac6a71bc8fb0e272a3d1c2cb6b3d1028f205b4c11702ea2f8267879",
-    "key": "20261204t1"
+    "hash": "8a13555067fddf5b352eacda20dbca3be0347e1dc71e5cdb613436fcb8882602",
+    "key": "20261205p1"
   },
   "css/theme-a.css": {
     "hash": "6772b334a3dbf2e3ede4d2faee78c111676fdd347fc0f590038700d8ee7d6c8c",
@@ -151,6 +158,10 @@
   "js/campaign-home.js": {
     "hash": "267399e8b299e232824f7e79dec98ebc1f435e59b278c2c0c675accbc77de41f",
     "key": "20261203es7"
+  },
+  "js/community-form.js": {
+    "hash": "330f85c1d8742be4004f574bb0331a1c3784ab3efe085ed391b1181889fc6d80",
+    "key": "20261205lh1"
   },
   "js/contact-crisis.js": {
     "hash": "56290b8801791b55c4e1fbc2847f359bcd5434ff8e78cfe73fb3d74929316b69",
@@ -220,6 +231,10 @@
     "hash": "c17cda5a28cc8df53cfe2e9fdc15c998f1de9c88472fcdc1a3d70d87a6b8bdb4",
     "key": "20261203es"
   },
+  "js/library-dock.js": {
+    "hash": "0dc79b9188d0a5705f4ac3ebfc38dc7016a76168df45fd33d9365622a7a61a05",
+    "key": "20261205lh5"
+  },
   "js/live-extras.js": {
     "hash": "44adaaeb98880c285655876f86c90d45728f0532a58dceb796470e6bdb17096e",
     "key": "20261204es1"
@@ -234,7 +249,7 @@
   },
   "js/memory-walk.js": {
     "hash": "f5df50b2fc7dd85072652ab0819c61e22cce3a4682971b9ba50e057c36d693a6",
-    "key": "20261205mw4"
+    "key": "20261205hf1"
   },
   "js/mercado-helper.js": {
     "hash": "d282a3a67277c3ea01a79fd5b08dd817c15190a9d373007fc10f169cf705548f",

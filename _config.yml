@@ -27,6 +27,8 @@ exclude:
   - CONTRIBUTING.md
   - README.md
   - PROGRESS.md
+  - QA-NOTE-pr130.md
+  - QA-NOTE*.md
   - RESULT-done_gate-pr115.txt
   - RESULT-done_gate*.txt
   - links/RESULT-done_gate-pr114.txt
