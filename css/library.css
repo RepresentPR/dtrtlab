@@ -1,6 +1,6 @@
 /* Library homepage (Dec 5, 2026): rooms, journal, research, music, share form.
    Builds on taller.css (paper, ink, cochineal red). Big picture cards, short labels. */
-.lib{--sand:#E3D3B2;--blush:#EBC9B9;--red-ink:#7E1526}
+.lib{--sand:#E3D3B2;--blush:#EBC9B9;--red-ink:#7E1526;--pop:#FFD24A}
 .lib .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lib .intro{padding:30px var(--pad) 16px}
 .lib .intro .sub{margin:6px 0 0;font-size:17px;color:var(--mute)}
@@ -14,7 +14,7 @@
 .rm a:hover,.rm a:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .rm a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .rm-ic{display:block;width:60px;height:60px}
-.rm-lab{display:block;font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;letter-spacing:-.02em;line-height:1;overflow-wrap:anywhere}
+.rm-lab{display:block;font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;letter-spacing:-.02em;line-height:1.1;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .rm-sub{display:block;font-size:16px;line-height:1.3}
 .rm-st{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;align-self:flex-start;font-family:"Anybody",sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px 4px 6px;border:1.5px solid currentColor;border-radius:999px}
 .rm-st .ic{width:16px;height:16px}
@@ -119,7 +119,7 @@ html:has(body.lib){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,
   .lib .community{padding-bottom:12px}
   .lib #dtrt-crisis-root{margin-bottom:24px}
 }
-/* Slide the dock away when JS adds .dock-away (form in view, field focused, or a link in the band). */
+/* Slide the dock away when JS adds .dock-away (form in view, field focused, or a link, pill or badge in the band). */
 body.lib .dock{transition:transform .28s ease, opacity .2s ease}
 body.lib.dock-away .dock{transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none}
 @media (min-width:900px){
@@ -128,4 +128,63 @@ body.lib.dock-away .dock{transform:translateY(calc(100% + 16px));opacity:0;point
 }
 @media (prefers-reduced-motion:reduce){
   body.lib .dock{transition:none}
+}
+
+/* ---- Evoir lessons (Dec 5, 2026): clear first screen, "Tap one" picture path, honest latest bar ---- */
+/* latest-entry top bar: real newest journal entry, never a count */
+.lib a.latest{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:6px var(--pad);background:var(--ink);color:var(--paper);text-decoration:none;font-family:"Anybody",sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-align:center;box-shadow:inset 0 -3px 0 var(--pop)}
+.lib a.latest:hover,.lib a.latest:focus-visible{background:var(--red-ink);color:var(--paper);box-shadow:inset 0 -3px 0 var(--pop)}
+.latest-t{overflow-wrap:anywhere}
+.new{display:inline-flex;align-items:center;flex:none;padding:2px 9px;border-radius:999px;background:var(--red);color:var(--paper);font-family:"Anybody",sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.5}
+.new[hidden]{display:none}
+.lib .latest .new{background:var(--pop);color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 0 10px rgba(255,210,74,.9);animation:latest-new-glow 1.8s ease-in-out infinite}
+@keyframes latest-new-glow{0%,100%{box-shadow:0 0 0 1px #16120C,0 0 8px rgba(255,210,74,.7)}50%{box-shadow:0 0 0 1px #16120C,0 0 18px 3px rgba(255,210,74,1)}}
+.j-entry .new{margin-left:8px;vertical-align:1px}
+.j-entry time{display:inline-block}
+
+/* one picture, one line, one button */
+.lib .lead{font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.lib .cta .primary{min-height:56px;padding:0 28px;font-size:16px}
+
+/* "Not sure where to start? Tap one." big pictures, one word each */
+.st-grid{list-style:none;margin:0;padding:0 var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st a{position:relative;display:block;width:100%;height:auto;min-height:0;aspect-ratio:1/1;overflow:hidden;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.st a:hover,.st a:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.st a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.04) saturate(.92)}
+.st-journal img{object-position:50% 18%}
+.st-books img{object-position:50% 50%}
+.st-gallery img{object-position:50% 0}
+.st-share img{object-position:50% 22%}
+.st-lab{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 11px;background:var(--ink);color:var(--paper);font-family:"Anybody",sans-serif;font-weight:800;font-stretch:85%;font-size:26px;letter-spacing:-.02em;line-height:1;overflow-wrap:anywhere}
+.more-rooms{margin:26px var(--pad) 12px;font-family:"Anybody",sans-serif;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rm-more .rm-shop{grid-column:1/-1}
+.rm-more a{min-height:120px}
+.rm-more .rm-lab{font-size:20px;letter-spacing:-.03em}
+@media (max-width:379px){.rm-more .rm-lab{font-size:17px;letter-spacing:-.04em}}
+@media (min-width:640px){
+  .st-grid{grid-template-columns:repeat(4,1fr)}
+  .rm-more .rm-shop{grid-column:auto}
+  .rm-more .rm-lab{font-size:26px;letter-spacing:-.02em}
+}
+@media (min-width:900px){
+  .lib .st-grid,.lib .more-rooms{max-width:min(1100px,calc(100vw - var(--pad) - 340px))}
+  .lib .rm-more{max-width:min(1100px,calc(100vw - var(--pad) - 340px))}
+  .lib .rm-more{grid-template-columns:repeat(3,1fr)}
+  .lib .lead{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .st a{transition:none}
+  .st a:hover,.st a:focus-visible,.st a:active{transform:none}
+  .lib .latest .new{animation:none}
+}
+/* phone hero: with one button the picture can be bigger */
+@media (max-width:899px){
+  .lib .stage{grid-template-columns:1fr 168px}
+  .lib .plate{width:168px}
+  .lib .slug{display:none}
+  .lib .poster{padding-top:22px}
+  .lib .lead{font-size:22px}
+  .lib .t-h1{margin-bottom:12px}
+  .lib .cta{margin-top:14px}
 }
