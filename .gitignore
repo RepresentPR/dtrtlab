@@ -7,3 +7,4 @@ secrets/
 __pycache__/
 outputs/
 _site/
+.clips-dev/

@@ -1,0 +1,26 @@
+# EXAMPLE ONLY. Not used by the Pages deploy; do not rename to wrangler.toml at the repo root.
+# Run from this folder after Ian approves creating the resources (see README.md).
+name = "dtrt-clips-api"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "dtrtlab.com/api/clips/*", zone_name = "dtrtlab.com" }]
+
+[vars]
+CLIPS_UPLOADS_ENABLED = "1"
+# Public ids (thumbprints) of accounts, not secrets. Ian's id is shown on the upload page after he creates his account.
+CLIPS_DEV_THUMBS = ""
+CLIPS_ADMIN_THUMBS = ""
+# Optional: a public R2 domain, so approved videos bypass the Worker.
+# CLIPS_MEDIA_BASE = "https://clips.dtrtlab.com"
+
+[[d1_databases]]
+binding = "CLIPS_DB"
+database_name = "dtrt-clips"
+database_id = "FILL_AFTER_CREATE"
+
+[[r2_buckets]]
+binding = "CLIPS_MEDIA"
+bucket_name = "dtrt-clips-media"
+
+# Secret (dashboard or `wrangler secret put`): CLIPS_IP_SALT  (random string; never committed)

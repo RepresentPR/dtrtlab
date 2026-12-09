@@ -48,6 +48,10 @@
     "hash": "834047a0e5b35f16b4ebfbcd80f76c6dde956157ab16f209d3c48e01e89d96a7",
     "key": "20261115-dream4"
   },
+  "css/dtrt-clips.css": {
+    "hash": "f664ac0021ea831e3b234f49b2896228c65747d01cb040eb7943343724cd7a5a",
+    "key": "20261209c6"
+  },
   "css/editorial.css": {
     "hash": "ebfe448233f8e4dd599d78b9c6afdb7ba1967a0fd7a2332894390601c3b58956",
     "key": "20261011-hub2"
@@ -202,6 +206,18 @@
   "js/donate.js": {
     "hash": "cff65c46015e4142bf2e38c4598115a00b4dc98272fd613a0405602ef78aa3c7",
     "key": "20261204es1"
+  },
+  "js/dtrt-clips-review.mjs": {
+    "hash": "60489e94c94cd4e81e450a3c13ed17035c2685816fc779795633a5167683f614",
+    "key": "20261209c6"
+  },
+  "js/dtrt-clips-upload.mjs": {
+    "hash": "a8d90b51e07088f2b5c636b8a5be5ee55e56db607ce994d640ec386566e08203",
+    "key": "20261209c6"
+  },
+  "js/dtrt-clips.js": {
+    "hash": "737a9e1d052234126737679c9edfbbf2d2ad24d81d587321aab4319517a6c0e9",
+    "key": "20261209c6"
   },
   "js/experience.js": {
     "hash": "2629c794a234ba713f1497a18651898fc2d4e619b2d2db31e2cf8a113a4d1bbc",
